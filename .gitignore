@@ -1,0 +1,20 @@
+# 编译产物（都不进版本库；最终要交的 PDF 另外交付）
+*.aux
+*.log
+*.toc
+*.lof
+*.lot
+*.out
+*.bbl
+*.blg
+*.thm
+*.synctex.gz
+*.bcf
+*.run.xml
+*.idx
+*.ilg
+*.ind
+*.fls
+*.fdb_latexmk
+/*.pdf
+# 说明：根目录的 PDF 都是编译产物；图放进 figs\，进版本库

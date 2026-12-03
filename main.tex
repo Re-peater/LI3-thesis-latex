@@ -1,0 +1,117 @@
+% 国防科技大学专业学位硕士学位论文——主文件
+% 模板：学校的 nudtpaper（V20，2026 年 6 月更新版）。本文件照学校的 main.tex（见 学校样例\main.tex）抄，
+% 只做了三处删减：去掉用不到的宏包（soul、algorithm2e、algorithm 一组、extarrows）、去掉参考文献后面的样例说明文字、
+% 元信息换成这篇论文的。导言区的其余部分（含脚注样式的重定义）和学校保持一致，不要改。
+% 编译：XeLaTeX、BibTeX、XeLaTeX、XeLaTeX，或者直接运行 build.bat。说明见 README.md。
+
+\PassOptionsToPackage{dvipsnames, svgnames, x11names}{xcolor}
+\documentclass[master,ttf]{nudtpaper} %twoside；盲评版改成 \documentclass[master,ttf,anon]{nudtpaper}
+\usepackage{mynudt}
+\usepackage{multirow,array,makecell}
+\usepackage{threeparttable}
+\usepackage{graphicx}
+\usepackage{makecell}
+\usepackage{url}
+\usepackage{tablefootnote}
+\usepackage{amssymb}
+\usepackage{xeCJK}
+\usepackage{fontspec}
+\usepackage{pifont}
+\usepackage{footmisc}
+\renewcommand{\thefootnote}{\ding{\numexpr171+\value{footnote}}}
+\makeatletter
+\long\def\@makefntext#1{%
+	\parindent 0pt % 取消首行缩进
+	\noindent      % 强制不缩进
+	\hbox to 1.5em{\hss\@thefnmark\ }% 悬挂缩进，让正文与编号对齐（可调整1.5em控制间距）
+	{\kai\xiaowu #1}% 设置字体为仿宋，字号为小五
+}
+\makeatother
+
+% ---------- 元信息（封面用；带“待填”的由作者填） ----------
+\classification{待填} %分类号
+\serialno{待填} %学号
+\confidentiality{待填} %密级
+\UDC{待填} %UDC
+\title{基于等效机动三参数的高超声速滑翔目标短时轨迹预测与不确定性校准方法研究}
+\displaytitle{基于等效机动三参数的高超声速滑翔目标短时轨迹预测与不确定性校准方法研究}
+\author{待填}
+\zhdate{\zhtoday} % 编译当天的日期；提交时改成固定日期
+\entitle{Short-Term Trajectory Prediction and Uncertainty Calibration of Hypersonic Glide Targets Based on Three Equivalent Maneuver Parameters} % 英文题目暂拟，待作者定
+\enauthor{TBD} %英文姓名
+\endate{\entoday}
+\subject{待填}
+\researchfield{待填}
+\supervisor{待填}
+\inssupervisor{待填}
+\cosupervisor{待填}
+\ensupervisor{TBD}
+\encosupervisor{TBD}
+
+\papertype{}%工学
+\enpapertype{待填}
+\ensubject{待填}
+% 加入makenomenclature命令可用nomencl制作符号列表。
+
+% 数字宏：正文里的结果数一律写 \tnum{键}，不手敲。键一览在 ..\写作交接\数字宏索引.md；
+% data\numbers.tex 由 LI3_ROUND2_v1\code\make_numbers_tex.py 按对账结果生成，不要手改；缺键会印出 [缺数:键]。
+\input{data/numbers}
+
+\begin{document}
+	\graphicspath{{figures/}}
+	% 制作封面，生成目录，插入摘要，插入符号列表 \\
+	\maketitle
+	\frontmatter
+	\tableofcontents
+	\listoffigures
+	\listoftables
+	\input{data/abbrlist}
+	\input{data/symblist}
+	\input{data/glossary}
+	\midmatter
+	\input{data/abstract}
+	%\input{data/abbreviation} % 缩略词表
+	%\input{data/denotation} % 符号说明
+
+	%书写正文，可以根据需要增添章节; 正文还包括致谢，参考文献与成果
+	\mainmatter
+	\renewcommand\UrlFont{\timesnr}
+	\makeatletter
+	\newcounter{blankpages}
+	\def\cleardoublepage{%
+		\clearpage
+		\if@twoside
+		\ifodd\c@page
+		\else
+		\hbox{}\newpage\stepcounter{blankpages}%
+		\thispagestyle{empty}%
+		\if@twocolumn\hbox{}\newpage\fi
+		\fi
+		\fi
+	}
+	\newcommand{\@romannoblank}[1]{%
+		\@roman{\numexpr#1-\value{blankpages}\relax}%
+	}
+	\makeatother
+
+	% 正文六章：每章的标题和节标题照大纲 v3；正文等作者确认清单之后写，每节先看对应的清单文件。
+	\input{data/chap01}
+	\input{data/chap02}
+	\input{data/chap03}
+	\input{data/chap04}
+	\input{data/chap05}
+	\input{data/chap06}
+
+	\phantomsection
+	\addcontentsline{toc}{chapter}{参考文献}
+	\bibliographystyle{bstutf8}
+	\bibliography{ref/refs}
+
+	\input{data/appinfo} % 附录 A 到 E
+	\input{data/ack}
+	\input{data/resume}    %在学期间成果，注意盲评和明评版本有所区分
+	\input{data/reviewinfo} %公开评阅信息，采用公开评阅学员提交答辩和存档版体现
+	\input{data/commiteeinfo} %答辩委员会，提交答辩和存档版时体现
+	%\input{data/rexpinfo} %复核专家组信息
+
+\end{document}

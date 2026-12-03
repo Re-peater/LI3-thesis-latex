@@ -1,0 +1,29 @@
+% 术语表——空表，写作时填。候选的术语是正文第一次出现处要定义的那些（见 `表述与图表公式清单_总表.md` 第 1 节的叫法）：
+% 预测流程、原条件测试集、对照组、开环预测、失观测、再捕获时间、整段覆盖、配对比值、不劣于、合并比值。
+% 释义只能用大纲和清单里已经核过的说法。
+
+\chapter*{术语表}
+\begin{table}[htbp]
+	\centering
+	% 统一设置表格内字体为小四（\xiaosi）
+	\xiaosi
+	% 设置表格整体行高，使不同行之间的间距舒展
+	\renewcommand{\arraystretch}{1.5}
+
+	% 使用 tabularx 撑满文本宽度
+	% 第一列：使用 m{2.54cm} 实现垂直居中，宽度固定为 2.54cm（约容纳6个汉字）
+	% 第二列：使用 m{\dimexpr\textwidth-2.54cm-2\tabcolsep\relax} 实现垂直居中并自动填满剩余宽度
+	\begin{tabularx}{\textwidth}{
+			>{\centering\arraybackslash}m{2.54cm}
+			>{\raggedright\arraybackslash}m{\dimexpr\textwidth-2.54cm-2\tabcolsep\relax}
+		}
+		\toprule[1.5pt]
+		% 表头
+		\centering{术语名称} & \centering{术语释义} \tabularnewline
+		\midrule[0.5pt]
+
+		% 表格内容（待写）
+
+		\bottomrule[1.5pt]
+	\end{tabularx}
+\end{table}

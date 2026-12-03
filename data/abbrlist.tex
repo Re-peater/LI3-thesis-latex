@@ -1,0 +1,33 @@
+% 缩略清单——只起了个头。写作时以正文第一次出现处的定义为准，表里的英文全称和中文全称要对着出处核一遍
+% （CAFHT 等方法的名称以 `写作交接\材料清单_第1章.md` 文献表和第 5 章清单为准）。
+
+\chapter*{缩略清单}
+\begin{table}[htbp]
+	\centering
+	% 统一设置表格字体为小四
+	\xiaosi
+	% 适当增加行距，避免行与行之间太拥挤
+	\renewcommand{\arraystretch}{1.5}
+
+	% 使用 tabular 环境，通过精确计算自动分配中间列的宽度
+	% 假设第一列 2.5cm，第三列 3.63cm。需扣除 4 个 \tabcolsep 和 1 个线宽。
+	\begin{tabular}{
+			>{\centering\arraybackslash}m{2.5cm}
+			>{\centering\arraybackslash}m{\dimexpr\textwidth-2.5cm-4.1cm-4\tabcolsep-\arrayrulewidth\relax}
+			>{\centering\arraybackslash}m{3.63cm}
+		}
+		\toprule[1.5pt]
+		{缩略词} & {英文全称} & {中文全称} \\
+		\midrule[0.5pt]
+
+		CA-EKF & Constant-Acceleration Extended Kalman Filter & 常加速度扩展卡尔曼滤波 \\
+		ECEF & Earth-Centered Earth-Fixed & 地心地固（坐标系） \\
+		ENU & East-North-Up & 东北天（坐标系） \\
+		GRU & Gated Recurrent Unit & 门控循环单元 \\
+		NEES & Normalized Estimation Error Squared & 归一化估计误差平方 \\
+		PCRLB & Posterior Cramér-Rao Lower Bound & 后验克拉美-罗下界 \\
+		RK4 & Fourth-Order Runge-Kutta & 四阶龙格-库塔（法） \\
+
+		\bottomrule[1.5pt]
+	\end{tabular}
+\end{table}

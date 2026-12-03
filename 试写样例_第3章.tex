@@ -1,0 +1,126 @@
+%% ============================================================
+%% 3.1 试写样例 —— 工具决策点用（2026-12-07 周一上午，半天）
+%%
+%% 这是什么：一个能编译的 LaTeX 骨架，演示在学校模板里写一节要用到的
+%%           全部机械动作（节、公式、三线表、图位、交叉引用、数字宏）。
+%% 这不是什么：不是 3.1 的正文。**散文全部留空，由作者自己写。**
+%%             按《写作合同》§3.3，机械骨架不受"不代笔"限制，散文受。
+%%
+%% 怎么用：本文件就在论文文件夹里（D:\Documents\硕士毕业论文写作\），不用复制到别处。
+%%   用 TeXStudio 打开，编译器选 XeLaTeX，按 F5（编译两遍，第一遍交叉引用显示 (??) 是正常的）。
+%%   它是单独的一份文档，不经过 main.tex；正式写 3.1 时内容写进 data\chap03.tex。
+%%
+%% 数从哪来：大纲 3.1（行 153–157），最终流程 V5。表里的数全部是 \tnum{键}，没有手敲的。
+%%   注意：初稿/第3章/3.1_v0.md 是旧冻结管线的诊断，整篇已移入附录 E.1–E.2，
+%%         正文不引用它的数。不要照它写。
+%% ============================================================
+
+\documentclass[master,ttf]{nudtpaper}
+\usepackage{mynudt}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+
+%% ---- 数字宏：data\numbers.tex（实验对话的 make_numbers_tex.py 按对账结果生成，不手改）------
+%% 正文里凡是结果数一律写 \tnum{键}；键在 论文总控\写作交接\数字宏索引.md 里查。
+%% 缺键会印出粗体的 [缺数:键]，一个都不许留。百分数存裸数，正文里自己带 \%。
+\input{data/numbers}
+%% -------------------------------------------------------------
+
+\classification{000} \serialno{} \confidentiality{} \UDC{000}
+\title{试写样例} \displaytitle{试写样例}
+\author{作者} \zhdate{\zhtoday}
+\entitle{Trial} \enauthor{Author} \endate{\entoday}
+\subject{} \researchfield{} \supervisor{} \ensupervisor{}
+\papertype{} \enpapertype{} \ensubject{}
+
+\begin{document}
+\mainmatter
+\setcounter{chapter}{2}   % 让本章编号为 3，图表公式随之为 3.x
+
+\chapter{状态估计与起点误差修正}\label{ch:3}
+
+\section{预测误差从哪里来}\label{sec:3.1}
+
+%% ============================================================
+%% 【作者写】开场：这一节要回答什么？为什么先做误差分解？
+%% 提示（不是句子，别抄）：三个环节——滤波器给起点、网络推机动、闭合模型积分。
+%% 你打算把改进作用在哪个环节上？为什么先分解再动手？
+%% ============================================================
+
+TODO：开场段。
+
+
+\subsection{分解的办法}\label{sec:3.1.1}
+
+%% 【作者写】E、N、S、C 各是什么？怎么分离的？为什么真值替换只作诊断？
+%% 一个要自己讲清楚的点：C 为什么可正可负、它是不是"第三个误差源"。
+
+TODO：做法段。分解式：
+
+\begin{equation}\label{eq:3.1}
+  E^2 = N^2 + S^2 + C
+\end{equation}
+
+式~\eqref{eq:3.1} 中各量的含义由作者在上文定义。
+
+
+\subsection{分解的结果}\label{sec:3.1.2}
+
+%% 【作者写】读表 3.1，说出你看到的规律，并解释它为什么支持"改进起点"。
+%% 自己先算一遍：77% 和 32% 分别是怎么来的？为什么时域越短起点越占主导？
+
+TODO：结果段。
+
+\begin{table}[htbp]
+  \centering
+  \caption{预测误差的均方分解（最终流程 V5，原条件测试集 400 条，单位：米）}\label{tab:3.1}
+  \begin{tabular}{lrrrr}
+    \toprule
+    预测时域 & 端到端 $E$ & 网络 $N$ & 起点 $S$ & 其余 $C$ \\
+    \midrule
+    10 秒 & \tnum{ch3.budget.nominal.p.t10.e} & \tnum{ch3.budget.nominal.p.t10.n} & \tnum{ch3.budget.nominal.p.t10.s} & \tnum{ch3.budget.nominal.p.t10.c} \\
+    20 秒 & \tnum{ch3.budget.nominal.p.t20.e} & \tnum{ch3.budget.nominal.p.t20.n} & \tnum{ch3.budget.nominal.p.t20.s} & \tnum{ch3.budget.nominal.p.t20.c} \\
+    30 秒 & \tnum{ch3.budget.nominal.p.t30.e} & \tnum{ch3.budget.nominal.p.t30.n} & \tnum{ch3.budget.nominal.p.t30.s} & \tnum{ch3.budget.nominal.p.t30.c} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+%% 上面这张表里一个手敲的数都没有——全是 \tnum{}。
+%% 这就是《写作落地（一）》要达到的效果：数只在对账里存在一处。
+
+
+\subsection{误差随斜距和机动类型怎么变}\label{sec:3.1.3}
+
+%% 【作者写】随斜距四段：网络那一份基本不变、起点那一份随斜距涨。
+%% 这说明远处的误差恶化是谁造成的？（自己下结论，别抄大纲的话）
+%% 按机动类型：摆动类误差大，大在哪一份？这一条通向第几章？
+
+TODO：随斜距段 + 按机动类型段。
+
+%% 图位（图还没画/还没清点，先占位；清点后把文件名换掉）
+% \begin{figure}[htbp]
+%   \centering
+%   \includegraphics[width=0.75\textwidth]{figs3/误差预算.md对应的图}
+%   \caption{误差预算份额随预测时域与斜距段的变化}\label{fig:3.1}
+% \end{figure}
+
+
+\subsection{滤波器协方差的一致性}\label{sec:3.1.4}
+
+%% 【作者写】NEES 是什么？一致时应该约等于几？为什么？
+%% 中位 \tnum{ch3.nees.median}、均值 \tnum{ch3.nees.mean}、超过 6 的占 \tnum{ch3.nees.above6.pct}\%。
+%% 这三个数放一起说明分布是什么形状？（提示：中位和均值差这么多意味着什么）
+%% 这个结论对第五章"能不能直接拿协方差当尺子"有什么影响？
+
+TODO：一致性段。
+
+
+\subsection{小结}\label{sec:3.1.5}
+
+%% 【作者写】三句话：改进对象是谁、为什么不是预测网络、这个判断的依据是什么。
+
+TODO：小结段。
+
+\end{document}

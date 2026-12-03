@@ -1,0 +1,273 @@
+%% Thanks TanHanLin <hanlin_tan@nudt.edu.cn> for the based architecture!
+%% Thanks LiuBenYuan <liubenyuan@gmail.com> for maintainence.
+%% Thanks Xue Ruini <xueruini@gmail.com> for the thuthesis class!
+%% Thanks sofoot for the original NUDT paper class!
+
+
+%1. 规范硕士导言
+% \documentclass[master,ttf]{nudtpaper}
+%2. 规范博士导言
+% \documentclass[doctor,twoside,ttf]{nudtpaper}
+%3. 如果使用是Vista
+% \documentclass[master,ttf,vista]{nudtpaper}
+%4. 建议使用ttf字体
+% \documentclass[doctor,twoside,fz]{nudtpaper}
+%5. 如果想生成盲评，传递anon即可，仍需修改个人成果部分
+% \documentclass[master,otf,anon]{nudtpaper}
+%
+\PassOptionsToPackage{dvipsnames, svgnames, x11names}{xcolor}
+\documentclass[master,ttf]{nudtpaper} %twoside
+\usepackage{mynudt}
+\usepackage{multirow,array,makecell}
+\usepackage{soul}
+\usepackage{threeparttable}
+\usepackage{graphicx}
+\usepackage{makecell}
+\usepackage{extarrows}
+\usepackage{hyperref}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage[algo2e,linesnumbered,ruled,vlined]{algorithm2e}
+\usepackage{url}
+\usepackage{tablefootnote}
+%\usepackage{algorithmic}
+%\usepackage{algorithm}
+\usepackage{amssymb}
+\usepackage{xeCJK}
+\usepackage{fontspec}
+%\usepackage{algorithmicx}
+%\usepackage{algpseudocode} 
+\usepackage{pifont}
+\usepackage{footmisc}
+\renewcommand{\thefootnote}{\ding{\numexpr171+\value{footnote}}}
+\makeatletter
+\long\def\@makefntext#1{%
+	\parindent 0pt % 取消首行缩进
+	\noindent      % 强制不缩进
+	\hbox to 1.5em{\hss\@thefnmark\ }% 悬挂缩进，让正文与编号对齐（可调整1.5em控制间距）
+	{\kai\xiaowu #1}% 设置字体为仿宋，字号为小五
+}
+\makeatother
+
+%\usepackage{amsmath}
+% 后加
+% \usepackage{nonfloat}
+% \usepackage{tablefootnote}
+% \usepackage{footnotehyper}
+
+\classification{000} %分类号
+\serialno{} %学号
+\confidentiality{} %密级
+\UDC{000} %UDC	
+\title{学位论文题目}
+\displaytitle{学位论文题目}
+\author{科小文}
+\zhdate{\zhtoday}
+\entitle{Title}
+\enauthor{Candidate's Name} %英文姓名
+\endate{\entoday}
+\subject{电子信息（新一代电子信息技术）}
+\researchfield{电子系统研究}
+\supervisor{张三教授\quad{} 李一一教授}
+\inssupervisor{李四研究员}
+\cosupervisor{王五副教授} 
+\ensupervisor{Prof. Supervisor's Name Field}
+\encosupervisor{Associate Prof. Supervisor's Name}
+
+
+
+\papertype{}%工学
+\enpapertype{Electronic and Information Engineering}
+\ensubject{Communication Engineering}
+% 加入makenomenclature命令可用nomencl制作符号列表。
+
+\begin{document}
+	\graphicspath{{figures/}}
+	% 制作封面，生成目录，插入摘要，插入符号列表 \\
+	% 默认符号列表使用denotation.tex，如果要使用nomencl \\
+	% 需要注释掉denotation，并取消下面两个命令的注释。 \\
+	% cleardoublepage% \\
+	% printnomenclature% \\
+\maketitle
+\frontmatter
+\tableofcontents
+\listoffigures
+\listoftables
+\input{data/abbrlist}
+\input{data/symblist}
+\input{data/glossary}
+\midmatter
+\input{data/abstract}
+%\input{data/abbreviation} % 缩略词表
+%\input{data/denotation} % 符号说明
+
+
+%书写正文，可以根据需要增添章节; 正文还包括致谢，参考文献与成果
+\mainmatter
+\renewcommand\UrlFont{\timesnr}
+\makeatletter
+\newcounter{blankpages}
+\def\cleardoublepage{%
+	\clearpage
+	\if@twoside
+	\ifodd\c@page
+	\else
+	\hbox{}\newpage\stepcounter{blankpages}%
+	\thispagestyle{empty}%
+	\if@twocolumn\hbox{}\newpage\fi
+	\fi
+	\fi
+}
+\newcommand{\@romannoblank}[1]{%
+	\@roman{\numexpr#1-\value{blankpages}\relax}%
+}
+\makeatother
+
+\input{data/chap01}
+\input{data/chap02}
+\input{data/chap03}
+\input{data/chap04}
+\input{data/chap05}
+\input{data/chap06}
+%\input{data/chap07}
+
+
+%\cleardoublepage
+\phantomsection
+\addcontentsline{toc}{chapter}{参考文献}
+\bibliographystyle{bstutf8}
+\bibliography{ref/refs}
+% 成文时注释以下内容：
+\vspace{2em}
+{\xiaosi
+	
+	参考文献是文中引用的有具体文字来源的文献集合，参考文献应符合GB/T7714的规定。
+	
+	参考文献一般采用按顺序编码，采用首行缩进的格式，注意不是悬挂式缩进。
+	
+	几种主要类型的参考文献（连续出版物、连续出版物中的析出文献、图书、图书中的析出文献、会议录、学位论文、报告标准、专利等含电子资源）的著录项目与格式要求如下：
+	
+	1．连续出版物(包括期刊、报纸)
+	
+	【格式】
+	
+	[序号]主要责任者.题名:其他题名信息[文献类型标识/文献载体标识].年,卷(期)—年,卷(期).出版地:出版者,出版年.获取和访问路径.(电子资源必备,下同)
+	
+	【举例】
+	
+	[1]中华医学会湖北分会.临床内科杂志[J].1984,1(1)一.武汉:中华医学会湖北分会，1984—.
+	
+	[2]中国图书馆学会.图书馆学通讯[J].1957(1)—1990(4).北京:北京图书馆,1957—1990.
+	
+	[3]American Association for the Advancement of Science. Science[J]. 1883, 1(1)          一. Washington, D.C.: American Association for the Advancement of Science,1883— .
+	
+	[4]Public Library Quarterly [J/OL]. 1979, 1 (1) 一.Philadelphia: Taylor \& Francis,1979—. http://www.tandfonline.com/journals/wplq20.
+	
+	【格式】
+	
+	[序号]析出文献主要责任者.析出文献题名:析出文献其他题名信息[文献类型标识/文献载体标识].连续出版物题名:其他题名信息,年,卷(期):页码.获取和访问路径.
+	
+	【举例】
+	
+	[5]丁文详.数字革命与竞争国际化[N].中国青年报,2000-11-20(15).
+	
+	[6]于潇,刘义,柴跃廷,等.互联网药品可信交易环境中主体资质审核备案模式[J].清华大学学报(自然科学版),2012，52(11):1518-1523.
+	
+	[7]久保智康.花枝蝶鸟方镜的镜范:以平安后期的铜镜制作工艺为中心[J].顾幼静，译.东方博物，2009 (1):85-92
+	
+	[8]Saito M, Miyazaki K. Jadeite-bearing metagabbro in serpentinite melange of the “Kurosegawa Belt” in Izumi Town,Yatsushiro City, Kumamoto Prefecture, central Kyushu[J]. Bulletin of the Geological Survey of Japan, 2006, 57(5/6): 169-176.
+	
+	2．图书
+	
+	【格式】
+	
+	[序号]主要责任者.题名:其他题名信息[M].版本.出版地:出版者,出版年:引文页码.获取和访问路径.
+	
+	【举例】
+	
+	[9]张伯伟.全唐五代诗格汇考[M].南京:江苏古籍出版社,2002:288.
+	
+	[10]Peebles P Z Jr. Probability, random variables, and random signal principles [M]. 4th ed. New York: McGraw-Hill, 2001.
+	
+	【格式】
+	
+	[序号]析出文献主要责任者,析出文献题名:析出文献其他题名信息 [M]//图书主要责任者.图书题名:其他题名信息.版本.出版地:出版者,出版年:析出文献页码.获取和访问路径.
+	
+	[11]周易外传:卷5[M]//王夫之.船山全书:第1册.修订版.长沙:岳麓书社,2011:983- 1029.
+	
+	[12]马克思.政治经济学批判[M]//马克思,恩格斯.马克思恩格斯全集:第35卷. 2版. 北京:人民出版社，2013:302.
+	
+	[13]Roberson J A, Burneson E G. Drinking water quality standards, regulations and goals [M/OL] //American Water Works Association. Water quality \& treatment: a handbook  on drinking water. 6th ed.New York: McGraw-Hill, 2011: 1. 1-1. 36. http://lib.myilibrary. com/Open,aspx? id=291430.
+	
+	3．会议录
+	
+	【格式】
+	
+	[序号]主要责任者.题名:其他题名信息[文献类型标识/文献载体标识]//会 议名称,会议年份:引文页码.获取和访问路径。
+	
+	【举例】
+	
+	[14]牛志明，Swingland IR, 雷光春.综合湿地管理:综合湿地管理国际研讨会论文集[C].北京:海洋出版社,2012.
+	
+	[15]李妍,王莹.医疗机构保洁人员“一前五后”手卫生干预效果研究[ C]// 中华预防医学会医院感染控制分会第31次全国医院感染学术年会,2022:2.
+	
+	4．学位论文
+	
+	【格式】
+	
+	[序号]主要责任.题名:其他题名信息[文献类型标识/文献载体标识].学位授予单位所在地:学位授予单位,学位授予年:引文页码.
+	
+	【举例】
+	
+	[11]王琦.融合星GNSS-R和SAR数据的高时空分辨率土壤湿度反演方法研究[ D]. 武汉:武汉大学, 2022:87.
+	
+	[12]Cairns BR. Infrared spectroscopic studies of solid oxygen[D]. Berkeley: University of California, Berkeley, 1965: 15.
+	
+	5．报告
+	
+	【格式】
+	
+	[序号]主要责任者.题名:其他题名信息:报告编号[文献类型标识/文献载体标 识].发布日期:引文页码.获取和访问路径.
+	
+	【举例】
+	
+	[13]汤万金,杨跃翔,刘文,等人体安全重要技术标准研制最终报告:7178999X-2006 BAK04A10/10.2013 [R/OL]. 2013-09-30. http://www:nstrs.cn/xrangxBG.aspx? id4 1707
+	
+	6．标准
+	
+	【格式】
+	
+	[序号]标准编号 标准名称[文献类型标识/文献载体标识].获取和访问路 径.
+	
+	【举例】
+	
+	[14] GB/T3792—2021 信息与文献资源描述[S].
+	
+	[15]GB/T 20090.16—2016 信息技术 先进音视频编码 第16部分:广播电视视频[S/OL].  http://c.gb688.cn/bzgk/gb/showGb?type=online\&hcno=1D4AC2D4256C8DE7E 0AA286CA7649300.
+	
+	7．专利
+	
+	【格式】
+	
+	[序号]专利申请者/所有者.题名:其他题名信息:专利申请号[文献类型标识,文献载体标识].公告(公开)日期:引文页码. 获取和访问路径
+	
+	【举例】
+	
+	[16]邓一刚.全智能节电器: CN200610171314.3[P].2008-01-16: 8-9.
+}
+
+% 成文时注释以上内容；
+
+
+\input{data/appinfo} % 附录，非必需章节
+% 最后，需要的话还要生成附录，全文随之结束。
+\input{data/ack}
+\input{data/resume}    %在学期间成果，注意盲评和明评版本有所区分
+\input{data/reviewinfo} %公开评阅信息，采用公开评阅学员提交答辩和存档版体现
+\input{data/commiteeinfo} %答辩委员会，提交答辩和存档版时体现
+%\input{data/rexpinfo} %复核专家组信息
+
+%\appendix
+%\backmatter
+
+\end{document}

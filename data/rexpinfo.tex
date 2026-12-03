@@ -1,0 +1,80 @@
+\begin{rexpinfo}
+ 
+
+ % 抬头行高 1.2cm：设基线以上 0.8cm，基线以下 0.4cm
+ \newcommand{\headrowheight}{\rule[-0.4cm]{0pt}{1.2cm}}
+ % 内容行高 1.5cm：设基线以上 1.0cm，基线以下 0.5cm
+ \newcommand{\rownewheight}{\rule[-0.5cm]{0pt}{1.5cm}}
+\vspace{-15pt}
+\begin{table}[tbh]
+	\centering
+	{\setlength{\tabcolsep}{0pt}
+	\begin{tabular}{
+			|>{\centering\arraybackslash}p{0.2\textwidth}
+			|>{\centering\arraybackslash}p{0.2\textwidth}
+			|>{\centering\arraybackslash}p{0.4\textwidth}
+			|>{\centering\arraybackslash}p{0.2\textwidth}|
+		}
+		\hline
+		\headrowheight
+		\hei{姓名} & \hei{职称} & \hei{工作单位} & \hei{备注} \\
+
+		\hline
+		\rownewheight
+		 & & &	主\quad 席  \\  \hline
+		 \rownewheight
+	     & & &  委\quad 员	\\ \hline
+	     \rownewheight
+	     & & &  委\quad 员	\\ \hline
+	     \rownewheight
+	     & & &  委\quad 员	\\ \hline
+	     \rownewheight
+	     & & &  委\quad 员	\\ \hline
+	     \rownewheight
+	     & & &  秘\quad 书	\\ 
+
+		\hline
+	\end{tabular}
+	}
+	%%正式成文后，注释以下内容：
+	\vspace{2pt}
+	\begin{minipage}{\textwidth}
+		\textcolor{red}{
+		\wuhao
+		\noindent \textbf{提醒（正式成文后删除）}：\\ % 这里用 \\ 换行而不是分段，能避免段落间距
+		\hspace*{2em}1. 进行了学术复核的学位申请人撰写，否则删除此页；\\
+		\hspace*{2em}2. 工作单位填至学校、科研院所即可。
+	}
+	\end{minipage}
+	%%正式成文后，注释以上内容。	
+	%\caption{}
+\end{table}
+%\wuhao{
+%\noindent \textbf{说明}：
+
+%1. 答辩建议选项包括4个：“A同意直接答辩”、“B同意修改后答辩”、“C须作较大修改后复评”、“D不同意答辩”。
+
+%2. 熟悉程度选项包括3个：“有深入了解”、“比较熟悉”、“一般了解”。
+
+
+
+%\color{red}{
+%\noindent 提醒（正式成文后删除）：
+%
+%1. 评阅版论文删除此页。
+%
+%2. 采用双盲评阅方式的学位申请人撰写的学位论文删除此页。
+%
+%3. 评阅总分无需取整。
+%
+%4. 工作单位填至学校、科研院所即可。
+%
+%}
+
+
+%}
+
+
+
+  
+\end{rexpinfo}

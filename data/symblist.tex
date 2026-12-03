@@ -1,0 +1,24 @@
+% 符号清单——只起了个头。符号以 `写作交接\公式单.md` 的记号为准（第 1、2 节的定义，第 8.1 节的记号约定）；
+% 写作时正文用到的符号都补进来，单位和斜体、正体对着公式单核。
+
+\chapter*{符号清单}
+\begin{table}[htbp]
+	\centering
+	\xiaosi
+	% 共3列。分配列宽比例：符号(0.7)，物理意义(1.6)，单位(0.7)
+	\begin{tabularx}{\textwidth}{
+			>{\centering\arraybackslash\hsize=0.7\hsize}X
+			>{\centering\arraybackslash\hsize=1.6\hsize}X
+			>{\centering\arraybackslash\hsize=0.7\hsize}X
+		}
+		\toprule[1.5pt]
+		{符号} & {物理意义} & {单位} \\
+		\midrule[0.5pt]
+		$q$ & 动压 & Pa \\
+		$q_{\mathrm{ref}}$ & 参考动压（按动压缩放里的常数） & Pa \\
+		$r_a$ & 路径在水平面内的曲率 & m\textsuperscript{-1} \\
+		$\xi_b$ & 气动加速度沿初始航向的投影除以动压 & (m/s\textsuperscript{2})/Pa \\
+		$\xi_{uq}$ & 高度对时间的二阶导数除以动压 & (m/s\textsuperscript{2})/Pa \\
+		\bottomrule[1.5pt]
+	\end{tabularx}
+\end{table}

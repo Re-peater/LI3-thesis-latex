@@ -1,0 +1,84 @@
+of% This file was created with JabRef 2.5.
+% Encoding: UTF-8
+@article{momeni2025,
+	title = {Training of physical neural networks},
+	author = {Momeni Ali and Rahmani Babak and Scellier Benjamin and Wright Logan G. and McMahon Peter L. and Wanjura Clara C. and Li Yuhang and Skalli Anas and Berloff Natalia G. and Onodera Tatsuhiro and Oguz Ilker and Morichetti Francesco and Del Hougne Philipp and Le Gallo Manuel and Sebastian Abu and Mirhoseini Azalia and Zhang Cheng and Markovi{\'c} Danijela and Brunner Daniel and Moser Christophe and Gigan Sylvain and Marquardt Florian and Ozcan Aydogan and Grollier Julie and Liu Andrea J. and Psaltis Demetri and Al{\`u} Andrea and Fleury Romain},
+	year = 2025,
+	month = sep,
+	journal = {Nature},
+	volume = {645},
+	number = {8079},
+	pages = {53--61},
+	issn = {0028-0836, 1476-4687},
+	doi = {10.1038/s41586-025-09384-2},
+	urldate = {2025-09-08},
+	langid = {english}
+}
+
+@article{shenDeepLearningCoherent2017b,
+	title = {Deep learning with coherent nanophotonic circuits},
+	author = {Shen, Yichen and Harris, Nicholas C. and Skirlo, Scott and Prabhu, Mihika and {Baehr-Jones}, Tom and Hochberg, Michael and Sun, Xin and Zhao, Shijie and Larochelle, Hugo and Englund, Dirk and Solja{\v c}i{\'c}, Marin},
+	year = 2017,
+	month = jun,
+	journal = {Nature Photonics},
+	volume = {11},
+	number = {7},
+	pages = {441--446},
+	issn = {1749-4885, 1749-4893},
+	doi = {10.1038/nphoton.2017.93},
+	urldate = {2017-07-15},
+	langid = {english},
+	lccn = {1}
+}
+
+@online{MITT2025,
+	author  = {{工业和信息化部}},
+	title   = {2025年前11个月通信业经济运行情况},
+	year    = {2025},
+	date    = {2025-12-22},
+	url     = {https://www.miit.gov.cn/jgsj/yxj/xxfb/art/2025/art_584410df43f74f368cfcf91c946896da.html},
+	urldate = {2026-01-06}
+}
+
+@article{lillicrap2016a,
+	title = {Random synaptic feedback weights support error backpropagation for deep learning},
+	author = {Lillicrap, Timothy P. and Cownden, Daniel and Tweed, Douglas B. and Akerman, Colin J.},
+	year = 2016,
+	month = nov,
+	journal = {Nature Communications},
+	volume = {7},
+	number = {1},
+	pages = {13276},
+	issn = {2041-1723},
+	doi = {10.1038/ncomms13276},
+	urldate = {2026-01-06},
+	langid = {english}
+}
+
+@inproceedings{Arild2016,
+	author = {N\o{}kland, Arild},
+	title = {Direct feedback alignment provides learning in deep neural networks},
+	year = {2016},
+	isbn = {9781510838819},
+	publisher = {Curran Associates Inc.},
+	address = {Red Hook, NY, USA},
+	booktitle = {Proceedings of the 30th International Conference on Neural Information Processing Systems},
+	pages = {1045–1053},
+	numpages = {9},
+	location = {Barcelona, Spain},
+	series = {NIPS'16}
+}
+
+@article{wan2024,
+	title = {Efficient stochastic parallel gradient descent training for on-chip optical processor},
+	author = {Wan, Yuanjian and Liu, Xudong and Wu, Guangze and Yang, Min and Yan, Guofeng and Zhang, Yu and Wang, Jian and {Wuhan National Laboratory for Optoelectronics and School of Optical and Electronic Information, Huazhong University of Science and Technology, Wuhan 430074, China} and {Optics Valley Laboratory, Wuhan 430074, China}},
+	year = 2024,
+	journal = {Opto-Electronic Advances},
+	volume = {7},
+	number = {4},
+	pages = {230182},
+	issn = {2096-4579},
+	doi = {10.29026/oea.2024.230182},
+	urldate = {2026-01-06},
+	langid = {english}
+}

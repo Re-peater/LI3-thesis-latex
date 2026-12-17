@@ -12,10 +12,10 @@
 
 	% 使用 tabularx 撑满文本宽度
 	% 第一列：使用 m{2.54cm} 实现垂直居中，宽度固定为 2.54cm（约容纳6个汉字）
-	% 第二列：使用 m{\dimexpr\textwidth-2.54cm-2\tabcolsep\relax} 实现垂直居中并自动填满剩余宽度
+	% 第二列：使用 m{\dimexpr\textwidth-2.54cm-4\tabcolsep\relax} 实现垂直居中并自动填满剩余宽度
 	\begin{tabularx}{\textwidth}{
 			>{\centering\arraybackslash}m{2.54cm}
-			>{\raggedright\arraybackslash}m{\dimexpr\textwidth-2.54cm-2\tabcolsep\relax}
+			>{\raggedright\arraybackslash}m{\dimexpr\textwidth-2.54cm-4\tabcolsep\relax}
 		}
 		\toprule[1.5pt]
 		% 表头

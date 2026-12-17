@@ -489,14 +489,504 @@ $\mathbf{g}_e=-\nabla_{\mathbf{p}_e}U_g$，
 	\label{eq:three-dof-dynamics}
 \end{equation}
 
-\subsection{飞行器质心动力学模型}
-\label{subsec:point-mass-dynamics}
 
-% TODO：待撰写
 
 % 定义、物理含义、出处与改动、闭合模型；适用域与推广（有界形式写成命题二）
-\section{等效机动三参数}
-\label{sec:2.3}
+\section{等效机动三参数表征模型}
+\label{sec:maneuver-parameter-model}
+\subsection{基于运动基线的参考系}
+\label{subsec:baseline-reference-frame}
+
+高超声速滑翔目标的侧向机动通常表现为相对于某一基准飞行方向的侧向偏移，纵向运动则主要表现为飞行速度和高度的变化。在半速度坐标系中，坐标轴随速度方向的变化而转动，能够较好地描述飞行器的瞬时受力关系，但不便于直接描述目标相对于某一基准方向的运动变化。Li 等\cite{A1}根据高超声速滑翔目标的典型机动特征，引入了基线—侧向—径向参考系（Baseline-Lateral-Up，BLU），以基线方向作为描述目标运动的几何参照，建立侧向位移与基线位移之间的函数关系。
+
+运动基线的选取与目标的侧向机动特征有关。对于实际观测中的非合作目标，其预定航迹及运动基线通常未知。Li 等提出以初始观测点的速度方向近似代替真实运动基线方向，并分别针对蛇形机动和转弯机动分析了该方法的合理性。
+
+对于蛇形机动，目标围绕运动基线往复运动，侧向速度通常小于沿基线方向的速度。设目标沿真实基线方向和侧向的速度分量分别为 $v_b^*$ 和 $v_l^*$，对于沿基线正向运动的目标，其水平速度方向与真实基线方向之间的有向夹角 $\Delta\psi$ 满足
+\begin{equation}
+	\tan\Delta\psi =
+	\frac{v_l^*}{v_b^*}.
+	\label{eq:baseline-heading-deviation}
+\end{equation}
+
+当 $\lvert v_l^*\rvert \ll v_b^*$ 时，二者之间的夹角较小，因而可以采用初始水平速度方向近似代替真实基线方向。对于转弯机动，目标速度方向随运动过程持续变化，初始观测点的速度方向与真实基线方向之间的偏差不一定满足小角度条件。Li 等进一步分析了参考方向改变前后的轨迹几何关系，说明在其所讨论的典型转弯条件下，重新选取基线方向后仍可利用侧向轨迹的几何特征描述目标的转弯运动。
+
+借鉴上述建模思想，选取目标初始估计水平速度方向作为运动基线，以描述目标相对于该参考方向的运动变化。运动基线参考系如图\ref{fig:baseline-reference-frame}所示，其三个参考方向定义如下：
+
+（1）基线方向（B）：沿参考时刻目标速度矢量在当地水平面内的投影方向，以目标前进方向为正。
+
+（2）侧向（L）：位于参考时刻目标所在位置的当地水平面内，与基线方向垂直，指向基线右侧。
+
+（3）径向（U）：沿目标所在位置的地心径向，以背离地心的方向为正。
+
+% TODO-FIG：绘制运动基线参考系示意图。
+% 建议由两幅子图构成：
+%
+% (a) 运动基线参考方向的选取
+% 1. 在当地水平面内绘制真实运动基线和一条弯曲轨迹。
+% 2. 标出初始观测位置及该位置的水平速度方向。
+% 3. 标出实际基线方向与初始水平速度方向之间
+%    的夹角 Delta psi。
+%
+% (b) 运动基线参考系的空间几何关系
+% 1. 绘制部分地球球面及目标运动轨迹。
+% 2. 标出参考位置和后续位置。
+% 3. 分别在两个位置绘制 B、L、U 三个参考方向。
+% 4. 两处的 B、L 方向分别平行，U 方向沿各自位置
+%    的地心径向，突出三个参考方向的几何关系。
+
+\begin{figure}[htbp]
+	\centering
+	\fbox{
+		\parbox[c][5.5cm][c]{0.85\textwidth}{
+			\centering
+			待绘制：运动基线参考系示意图
+			
+			（a）运动基线参考方向的选取
+			
+			（b）运动基线参考系的空间几何关系
+		}
+	}
+	\caption{运动基线参考系示意图}
+	\label{fig:baseline-reference-frame}
+\end{figure}
+
+以滤波初始化完成时刻 $t_0$ 作为参考时刻，设目标在地心地固坐标系中的位置估计矢量和速度估计矢量分别为 $\hat{\mathbf{p}}_{e,0}$ 和 $\hat{\mathbf{v}}_{e,0}$，则参考时刻的径向单位矢量为
+\begin{equation}
+	\mathbf{u}_0 =
+	\frac{\hat{\mathbf{p}}_{e,0}}
+	{\|\hat{\mathbf{p}}_{e,0}\|}.
+	\label{eq:baseline-initial-radial}
+\end{equation}
+
+将速度估计矢量投影至参考时刻的当地水平面，得到水平速度矢量
+\begin{equation}
+	\mathbf{v}_{h,0} =
+	\hat{\mathbf{v}}_{e,0}
+	-
+	\left(
+	\hat{\mathbf{v}}_{e,0}^{\mathrm{T}}
+	\mathbf{u}_0
+	\right)
+	\mathbf{u}_0.
+	\label{eq:baseline-initial-horizontal-velocity}
+\end{equation}
+
+根据基线方向与侧向的定义，其单位矢量分别为
+\begin{equation}
+	\begin{aligned}
+		\mathbf{b}_0
+		&=
+		\frac{\mathbf{v}_{h,0}}
+		{\|\mathbf{v}_{h,0}\|},\\
+		\mathbf{l}_0
+		&=
+		\mathbf{b}_0 \times \mathbf{u}_0.
+	\end{aligned}
+	\label{eq:baseline-lateral-unit-vectors}
+\end{equation}
+
+基线方向与侧向在地心地固坐标系中保持固定，径向随目标空间位置的变化而变化。任意时刻 $t$ 的径向单位矢量为
+\begin{equation}
+	\mathbf{u}(t) =
+	\frac{\mathbf{p}_e(t)}
+	{\|\mathbf{p}_e(t)\|}.
+	\label{eq:baseline-time-varying-radial}
+\end{equation}
+
+三个参考方向在参考时刻相互正交，随着目标空间位置的变化，径向与基线方向、侧向之间的夹角相应变化。
+
+\subsection{等效机动三参数的构造}
+\label{subsec:maneuver-parameter-construction}
+
+飞行器的运动状态受到气动力和引力等因素的共同影响。对于非合作目标，其气动特性及飞行控制量通常难以由观测信息直接获得，因此有必要选取能够反映目标运动特征的等效参数，对不同作用因素下的飞行运动进行综合描述。Li 等\cite{A1}根据高超声速滑翔目标的纵向和侧向机动特性，在运动基线参考系的基础上构造了一组等效机动参数。
+
+记飞行器所处位置的动压为
+\begin{equation}
+	q=\frac{1}{2}\rho V^2,
+	\label{eq:maneuver-dynamic-pressure}
+\end{equation}
+式中，$\rho$ 为当地大气密度，$V$ 为飞行速度。Li 等将气动加速度与动压之比作为等效气动参数，其沿基线方向、侧向及径向的分量分别记为 $\xi_b$、$\xi_l$ 和 $\xi_u$。在局部平面近似下，忽略地球自转的影响，重力方向与径向相反，由此得到三个参考方向上的运动关系
+\begin{equation}
+	\begin{bmatrix}
+		a_b\\
+		a_l\\
+		a_u
+	\end{bmatrix}
+	=
+	q
+	\begin{bmatrix}
+		\xi_b\\
+		\xi_l\\
+		\xi_u
+	\end{bmatrix}
+	-
+	\begin{bmatrix}
+		0\\
+		0\\
+		g
+	\end{bmatrix},
+	\label{eq:original-blu-acceleration}
+\end{equation}
+其中，$a_b$、$a_l$ 和 $a_u$ 分别为局部平面近似下基线方向、侧向和径向的运动加速度。
+
+（1）纵向机动参数
+
+高超声速滑翔目标的典型纵向运动包括平衡滑翔和跳跃滑翔。两种运动形态的主要区别在于航迹倾角及飞行高度的变化特征。在平衡滑翔过程中，航迹倾角近似保持不变，飞行高度随飞行速度和航迹倾角的变化而变化；在跳跃滑翔过程中，航迹倾角呈现一定的振荡特性，飞行高度相应产生起伏。
+
+为表征不同纵向运动形态下的高度变化特征，Li 等将径向等效气动参数与重力作用相结合，定义参数
+\begin{equation}
+	\xi_{uq}
+	=
+	\xi_u-\frac{g}{q}.
+	\label{eq:original-vertical-parameter}
+\end{equation}
+
+在局部平面近似下，由飞行高度的运动学关系
+\begin{equation}
+	\dot h=V\sin\gamma
+	\label{eq:parameter-altitude-rate}
+\end{equation}
+可得
+\begin{equation}
+	\ddot h
+	=
+	\dot V\sin\gamma
+	+
+	V\dot\gamma\cos\gamma.
+	\label{eq:parameter-altitude-acceleration}
+\end{equation}
+
+结合径向加速度与等效气动参数之间的关系，有
+\begin{equation}
+	\xi_{uq}
+	=
+	\frac{\ddot h}{q}
+	=
+	\frac{
+		\dot V\sin\gamma+
+		V\dot\gamma\cos\gamma
+	}{q}.
+	\label{eq:original-vertical-parameter-expanded}
+\end{equation}
+
+对于航迹倾角较小的平衡滑翔运动，当 $\dot\gamma\approx 0$ 时，式\eqref{eq:original-vertical-parameter-expanded}可近似为
+\begin{equation}
+	\xi_{uq}
+	\approx
+	\frac{\dot V\sin\gamma}{q}
+	\approx
+	\frac{\dot V\gamma}{q}.
+	\label{eq:equilibrium-glide-parameter}
+\end{equation}
+
+此时，参数的变化主要与飞行速度的变化及动压有关。对于跳跃滑翔运动，航迹倾角随时间发生变化，不能忽略由航迹倾角变化率所引起的高度运动变化。因此，参数 $\xi_{uq}$ 能够反映两种纵向运动形态在高度变化特征上的差异。
+
+（2）侧向机动参数
+
+在运动基线参考系中，目标的侧向运动可以通过侧向位移与基线位移之间的函数关系描述。设目标沿基线方向和侧向的位移分别为 $b$ 和 $l$，则侧向轨迹可表示为
+\begin{equation}
+	l=f(b).
+	\label{eq:lateral-baseline-function}
+\end{equation}
+
+对于典型的蛇形机动，侧向位移围绕运动基线周期性变化，通常可采用近似正弦函数描述；对于一定范围内的转弯运动，侧向位移与基线位移之间的关系可采用多项式函数近似描述。
+
+相较于侧向位移本身，其关于基线位移的二阶导数可以进一步反映侧向轨迹的弯曲特征。Li 等据此定义侧向机动参数
+\begin{equation}
+	r_a
+	=
+	\frac{\mathrm d^2l}{\mathrm db^2}.
+	\label{eq:original-lateral-parameter}
+\end{equation}
+
+该参数具有几何意义，但与严格意义上的平面曲线曲率并不完全相同。平面曲线 $l=f(b)$ 的有向曲率为
+\begin{equation}
+	\kappa
+	=
+	\frac{
+		\mathrm d^2l/\mathrm db^2
+	}{
+		\left[
+		1+
+		\left(
+		\mathrm dl/\mathrm db
+		\right)^2
+		\right]^{3/2}
+	}.
+	\label{eq:lateral-geometric-curvature}
+\end{equation}
+
+当侧向轨迹斜率较小时，即
+\begin{equation}
+	\left|
+	\frac{\mathrm dl}{\mathrm db}
+	\right|
+	\ll 1,
+	\label{eq:lateral-small-slope-condition}
+\end{equation}
+二者具有近似相等的关系，即
+\begin{equation}
+	\kappa\approx r_a.
+	\label{eq:lateral-curvature-approximation}
+\end{equation}
+
+由此，参数 $r_a$ 可以表征侧向轨迹相对于基线方向的弯曲程度。对于具有周期性侧向变化特征的蛇形运动，该参数相应表现出交替变化的特征；对于采用多项式近似描述的转弯运动，其二阶导数仍为多项式形式，且多项式阶次降低。
+
+（3）基线方向机动参数
+
+基线方向的运动主要反映目标沿参考运动方向的速度变化。Li 等保留了基线方向的等效气动参数 $\xi_b$，与上述侧向机动参数 $r_a$ 和纵向机动参数 $\xi_{uq}$ 共同构成等效机动三参数矢量
+\begin{equation}
+	\boldsymbol{\xi}
+	=
+	\begin{bmatrix}
+		\xi_b & r_a & \xi_{uq}
+	\end{bmatrix}^{\mathrm{T}}.
+	\label{eq:original-maneuver-parameter-vector}
+\end{equation}
+
+三个参数分别从基线方向的速度变化、侧向轨迹的几何特征以及高度运动的变化三个方面表征目标运动。
+
+（4）等效机动参数的改造
+
+上述三参数的构造建立在对典型机动特征的分析基础上，其中侧向机动参数 $r_a$ 以基线位移作为自变量描述侧向运动。根据复合函数的求导关系，有
+\begin{equation}
+	\frac{\mathrm dl}{\mathrm db}
+	=
+	\frac{
+		\mathrm dl/\mathrm dt
+	}{
+		\mathrm db/\mathrm dt
+	}
+	=
+	\frac{\dot l}{\dot b}.
+	\label{eq:lateral-first-derivative}
+\end{equation}
+
+对基线位移进一步求导，得到
+\begin{equation}
+	\begin{aligned}
+		r_a
+		&=
+		\frac{\mathrm d}{\mathrm db}
+		\left(
+		\frac{\dot l}{\dot b}
+		\right)\\
+		&=
+		\frac{1}{\dot b}
+		\frac{\mathrm d}{\mathrm dt}
+		\left(
+		\frac{\dot l}{\dot b}
+		\right)\\
+		&=
+		\frac{
+			\ddot l\dot b-\ddot b\dot l
+		}{\dot b^3}.
+	\end{aligned}
+	\label{eq:lateral-second-derivative}
+\end{equation}
+
+记目标沿基线方向和侧向的速度分量分别为 $v_b$ 和 $v_l$，相应的加速度分量分别为 $a_b$ 和 $a_l$，则有
+\begin{equation}
+	r_a
+	=
+	\frac{
+		a_lv_b-a_bv_l
+	}{v_b^3}.
+	\label{eq:lateral-parameter-acceleration-relation}
+\end{equation}
+
+由式\eqref{eq:lateral-parameter-acceleration-relation}可见，参数 $r_a$ 的定义与基线方向的速度分量 $v_b$ 密切相关。当目标的运动方向与基线方向之间的夹角较小时，目标具有较大的基线方向速度分量，侧向位移可以表示为基线位移的函数。但随着目标运动方向的改变，基线方向速度分量可能逐渐减小。当 $v_b$ 接近零时，参数 $r_a$ 对运动状态变化的敏感程度增大；当 $v_b=0$ 时，上式不再适用。
+
+因此，保留运动基线参考系及其对目标运动的几何描述，将原有的侧向参数改为侧向加速度形式。同时，考虑到飞行器在不同运动状态下的动压存在差异，引入固定参考动压 $q_{\mathrm{ref}}$，对各方向的运动参数采用统一的尺度表示。
+
+另一方面，前述参数定义建立在局部平面近似和忽略地球自转的条件下。为使等效机动参数与第2.1节建立的运动模型相一致，需要进一步明确球形地球参考面及地球自转条件下各参数所对应的运动量。
+
+设目标在地心地固坐标系中的位置、速度和加速度矢量分别为 $\mathbf{p}_e$、$\mathbf{v}_e$ 和 $\mathbf{a}_e$，地心距为 $r=\|\mathbf{p}_e\|$。根据第2.2.1节中运动基线参考系的定义，基线方向、侧向及径向的单位矢量分别为 $\mathbf{b}_0$、$\mathbf{l}_0$ 和 $\mathbf{u}(t)$。
+
+记地球中心引力加速度矢量为
+\begin{equation}
+	\mathbf{g}_0
+	=
+	-\frac{\mu}{r^2}\mathbf{u}(t),
+	\label{eq:central-gravity-vector}
+\end{equation}
+定义基线等效机动参数为
+\begin{equation}
+	\lambda_b
+	=
+	\frac{
+		\mathbf{b}_0^{\mathrm{T}}
+		\left(
+		\mathbf{a}_e-\mathbf{g}_0
+		\right)
+	}{q_{\mathrm{ref}}}.
+	\label{eq:modified-baseline-parameter}
+\end{equation}
+
+该参数表示扣除中心引力加速度后，目标加速度在基线方向上的归一化投影。由于运动模型考虑了地球自转及二阶带谐引力扰动，参数 $\lambda_b$ 综合反映了气动力、引力扰动及地球自转附加项在基线方向上的作用。
+
+定义侧向等效机动参数为
+\begin{equation}
+	\lambda_l
+	=
+	\frac{
+		\mathbf{l}_0^{\mathrm{T}}\mathbf{a}_e
+	}{q_{\mathrm{ref}}}.
+	\label{eq:modified-lateral-parameter}
+\end{equation}
+
+该参数直接描述目标加速度在侧向参考方向上的投影，不再以基线位移作为自变量，因而其定义不受基线方向速度分量为零的限制。
+
+对于径向等效机动参数，保留原始参数对目标高度运动变化的描述。球形地球条件下，飞行高度满足
+\begin{equation}
+	h=r-R_E.
+	\label{eq:parameter-spherical-altitude}
+\end{equation}
+
+对时间求导，得到
+\begin{equation}
+	\dot h
+	=
+	\dot r
+	=
+	\mathbf{u}^{\mathrm{T}}\mathbf{v}_e.
+	\label{eq:parameter-spherical-altitude-rate}
+\end{equation}
+
+进一步求导，可得飞行高度的二阶时间导数
+\begin{equation}
+	\ddot h
+	=
+	\mathbf{u}^{\mathrm{T}}\mathbf{a}_e
+	+
+	\frac{
+		\mathbf{v}_e^{\mathrm{T}}\mathbf{v}_e
+		-
+		\left(
+		\mathbf{u}^{\mathrm{T}}\mathbf{v}_e
+		\right)^2
+	}{r}.
+	\label{eq:parameter-spherical-altitude-acceleration}
+\end{equation}
+
+由此定义径向等效机动参数
+\begin{equation}
+	\lambda_u
+	=
+	\frac{\ddot h}{q_{\mathrm{ref}}}.
+	\label{eq:modified-vertical-parameter}
+\end{equation}
+
+与直接采用径向加速度投影相比，该参数考虑了目标沿球形地球参考面运动所产生的几何影响，表示飞行高度二阶时间导数的归一化形式。
+
+综上，构造等效机动三参数矢量
+\begin{equation}
+	\boldsymbol{\lambda}
+	=
+	\begin{bmatrix}
+		\lambda_b\\
+		\lambda_l\\
+		\lambda_u
+	\end{bmatrix}.
+	\label{eq:modified-maneuver-parameter-vector}
+\end{equation}
+
+三个参数均采用固定参考动压进行尺度变换，具有相同的量纲，分别描述扣除中心引力后的基线运动加速度、侧向运动加速度以及高度运动的二阶变化特征。
+
+\subsection{基于等效机动三参数的运动模型}
+\label{subsec:equivalent-parameter-motion-model}
+
+选取目标在地心地固坐标系中的位置和速度作为运动状态变量，以等效机动三参数作为模型输入，构成六维运动状态矢量
+\begin{equation}
+	\mathbf{x}_e
+	=
+	[p_x,p_y,p_z,v_x,v_y,v_z]^{\mathrm{T}},
+	\label{eq:equivalent-model-state}
+\end{equation}
+其中，$p_x$、$p_y$ 和 $p_z$ 为位置矢量 $\mathbf{p}_e$ 的三个分量，$v_x$、$v_y$ 和 $v_z$ 为速度矢量 $\mathbf{v}_e$ 的三个分量。
+
+根据式\eqref{eq:modified-baseline-parameter}至式\eqref{eq:modified-vertical-parameter}中等效机动三参数的定义，目标加速度沿基线方向、侧向和径向的投影分别满足
+\begin{equation}
+	\begin{cases}
+		\mathbf{b}_0^{\mathrm{T}}\mathbf{a}_e
+		=
+		q_{\mathrm{ref}}\lambda_b
+		+
+		\mathbf{b}_0^{\mathrm{T}}\mathbf{g}_0,
+		\\[6pt]
+		\mathbf{l}_0^{\mathrm{T}}\mathbf{a}_e
+		=
+		q_{\mathrm{ref}}\lambda_l,
+		\\[6pt]
+		\mathbf{u}^{\mathrm{T}}\mathbf{a}_e
+		=
+		q_{\mathrm{ref}}\lambda_u
+		-
+		\dfrac{
+			\mathbf{v}_e^{\mathrm{T}}\mathbf{v}_e
+			-
+			\left(
+			\mathbf{u}^{\mathrm{T}}\mathbf{v}_e
+			\right)^2
+		}{r}.
+	\end{cases}
+	\label{eq:equivalent-model-acceleration-projections}
+\end{equation}
+
+记地心地固坐标系下的矢量在运动基线参考系三个参考方向上的投影矩阵为
+\begin{equation}
+	\mathbf{T}(\mathbf{p}_e)
+	=
+	\begin{bmatrix}
+		\mathbf{b}_0 &
+		\mathbf{l}_0 &
+		\mathbf{u}
+	\end{bmatrix}^{\mathrm{T}}.
+	\label{eq:baseline-projection-matrix}
+\end{equation}
+
+由于径向随目标位置变化，矩阵 $\mathbf{T}(\mathbf{p}_e)$ 一般不具有正交性。当三个参考方向线性无关时，投影矩阵可逆。结合式\eqref{eq:equivalent-model-acceleration-projections}及位置与速度之间的运动学关系，建立基于等效机动三参数的运动状态方程
+\begin{equation}
+	\begin{cases}
+		\dot{\mathbf{p}}_e
+		=
+		\mathbf{v}_e,
+		\\[8pt]
+		\dot{\mathbf{v}}_e
+		=
+		\mathbf{T}^{-1}(\mathbf{p}_e)
+		\begin{bmatrix}
+			q_{\mathrm{ref}}\lambda_b
+			+
+			\mathbf{b}_0^{\mathrm{T}}\mathbf{g}_0
+			\\[6pt]
+			q_{\mathrm{ref}}\lambda_l
+			\\[6pt]
+			q_{\mathrm{ref}}\lambda_u
+			-
+			\dfrac{
+				\mathbf{v}_e^{\mathrm{T}}\mathbf{v}_e
+				-
+				\left(
+				\mathbf{u}^{\mathrm{T}}\mathbf{v}_e
+				\right)^2
+			}{r}
+		\end{bmatrix}.
+	\end{cases}
+	\label{eq:equivalent-parameter-motion-equation}
+\end{equation}
+
+将式\eqref{eq:equivalent-parameter-motion-equation}简记为
+\begin{equation}
+	\dot{\mathbf{x}}_e
+	=
+	\mathbf{f}_{\lambda}
+	\left(
+	\mathbf{x}_e,
+	\boldsymbol{\lambda}
+	\right).
+	\label{eq:equivalent-parameter-motion-compact}
+\end{equation}
 
 \section{三参数的真值随时间的特性}
 \label{sec:2.4}

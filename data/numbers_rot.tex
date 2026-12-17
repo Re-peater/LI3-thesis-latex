@@ -1,0 +1,11 @@
+%% 自转版数字宏（2026-12-17 起）：论文主结果的数据源是 LI3_EARTH_ROT_v1。
+%% 键和值待按自转版大纲与结果重新生成；本文件目前只定义 \tnum，所有未生成的键会印出 [缺数:键]。
+%% 旧的非自转数字宏在 data/numbers.tex，只供试写样例/内部存档，不用于正文。
+\makeatletter
+\providecommand{\tnum}[1]{%
+  \ifcsname num@#1\endcsname
+    \csname num@#1\endcsname
+  \else
+    \textbf{[缺数:#1]}%
+  \fi}
+\makeatother

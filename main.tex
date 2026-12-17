@@ -53,9 +53,10 @@
 \ensubject{待填}
 % 加入makenomenclature命令可用nomencl制作符号列表。
 
-% 数字宏：正文里的结果数一律写 \tnum{键}，不手敲。键一览在 ..\写作交接\数字宏索引.md；
-% data\numbers.tex 由 LI3_ROUND2_v1\code\make_numbers_tex.py 按对账结果生成，不要手改；缺键会印出 [缺数:键]。
-\input{data/numbers}
+% 数字宏（2026-12-17 起论文主结果改用自转版）：正文里的结果数一律写 \tnum{键}，不手敲。
+% data/numbers_rot.tex 的自转版键/值待生成；旧 data/numbers.tex 是非自转存档，只供试写样例/内部对照。
+% 尚未生成的键会印出 [缺数:键]，不要手写具体数。
+\input{data/numbers_rot}
 
 \begin{document}
 	\graphicspath{{figures/}}

@@ -2,15 +2,79 @@
 % 本章的图（清单的编号）：图 2-1 仿真场景（已有）、图 2-2 坐标系示意（新画）、图 2-3 四类机动的三参数真值形态（已有）、
 % 图 2-4 r_a 奇异处 λ 的表现（新导）。公式 (2-1) 到 (2-6)；命题一放在 2.2 之后，命题二放在 2.3 末尾（陈述和证明见公式单第 8 节）。
 
-\chapter{问题设定与等效机动三参数}
+\chapter{高超声速滑翔目标运动建模与短时轨迹预测问题描述}
 \label{chap2}
+高超声速滑翔目标的运动受到自身动力学特性、飞行环境及机动行为等多种因素的影响。开展轨迹预测研究，需要建立相应的运动模型，选取能够描述目标运动特征的变量，并明确预测所依据的观测信息及预测结果的表达形式。
 
-\section{场景设定}
-\label{sec:2.1}
+本章在给定研究场景和建模假设的基础上，建立高超声速滑翔目标的运动模型，介绍等效机动三参数的定义、物理含义及数学性质，进一步对短时轨迹预测问题进行数学描述，最后给出仿真数据集及实验评价指标，为后续的运动状态估计、轨迹预测与预测不确定性分析提供基础。
 
-% 三种坐标系和两种基的定义表在公式单第 1 节；这一节之后给命题一
-\section{坐标系}
-\label{sec:2.2}
+\section{高超声速滑翔目标运动模型}
+\label{sec:motion-model}
+
+\subsection{参考坐标系}
+\label{subsec:reference-frames}
+
+采用地心地固坐标系和东北天坐标系描述高超声速滑翔目标的空间运动，各坐标系的定义如图\ref{fig:reference-frames}所示。
+
+（1）地心地固坐标系（Earth-Centered Earth-Fixed，ECEF）
+
+地心地固坐标系 $O_eX_eY_eZ_e$ 以地球质心为原点，$O_eX_e$ 轴指向本初子午线与赤道的交点，$O_eZ_e$ 轴沿地球自转轴指向北极，$O_eY_e$ 轴由右手定则确定。该坐标系随地球共同转动。
+
+（2）东北天坐标系（East-North-Up，ENU）
+
+东北天坐标系 $O_rX_rY_rZ_r$ 以雷达测站为原点，在球形地球假设下，$O_rX_r$ 轴沿当地正东方向，$O_rY_r$ 轴沿当地正北方向，$O_rZ_r$ 轴沿地心径向向外，构成右手坐标系。
+
+% TODO-FIG：绘制参考坐标系示意图
+\begin{figure}[htbp]
+	\centering
+	\fbox{
+		\parbox[c][4cm][c]{0.8\textwidth}{
+			\centering
+			待绘制：参考坐标系示意图
+		}
+	}
+	\caption{地心地固坐标系与东北天坐标系示意图}
+	\label{fig:reference-frames}
+\end{figure}
+
+设雷达测站的地心经度和地心纬度分别为
+$\theta_r$ 和 $\varphi_r$，则由东北天坐标系到地心地固坐标系的方向余弦矩阵为
+\begin{equation}
+	\mathbf{C}_r =
+	\begin{bmatrix}
+		-\sin\theta_r &
+		-\sin\varphi_r\cos\theta_r &
+		\cos\varphi_r\cos\theta_r \\
+		\cos\theta_r &
+		-\sin\varphi_r\sin\theta_r &
+		\cos\varphi_r\sin\theta_r \\
+		0 &
+		\cos\varphi_r &
+		\sin\varphi_r
+	\end{bmatrix}.
+	\label{eq:enu-to-ecef-matrix}
+\end{equation}
+
+记雷达测站和目标在地心地固坐标系中的位置矢量分别为
+$\mathbf{p}_r$ 和 $\mathbf{p}_e$，
+目标在东北天坐标系中的位置矢量为
+$\mathbf{p}_{\mathrm{ENU}}$，则两坐标系之间的位置变换关系为
+\begin{equation}
+	\begin{cases}
+		\mathbf{p}_e =
+		\mathbf{p}_r +
+		\mathbf{C}_r\mathbf{p}_{\mathrm{ENU}}, \\[4pt]
+		\mathbf{p}_{\mathrm{ENU}} =
+		\mathbf{C}_r^{\mathrm{T}}
+		(\mathbf{p}_e-\mathbf{p}_r).
+	\end{cases}
+	\label{eq:position-transform}
+\end{equation}	
+
+\subsection{飞行器质心动力学模型}
+\label{subsec:point-mass-dynamics}
+
+% TODO：待撰写
 
 % 定义、物理含义、出处与改动、闭合模型；适用域与推广（有界形式写成命题二）
 \section{等效机动三参数}

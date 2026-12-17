@@ -11,65 +11,483 @@
 \section{高超声速滑翔目标运动模型}
 \label{sec:motion-model}
 
+
 \subsection{参考坐标系}
 \label{subsec:reference-frames}
 
-采用地心地固坐标系和东北天坐标系描述高超声速滑翔目标的空间运动，各坐标系的定义如图\ref{fig:reference-frames}所示。
+采用地心地固坐标系、当地东北天坐标系及半速度坐标系描述飞行器的空间运动和受力关系。
 
 （1）地心地固坐标系（Earth-Centered Earth-Fixed，ECEF）
 
 地心地固坐标系 $O_eX_eY_eZ_e$ 以地球质心为原点，$O_eX_e$ 轴指向本初子午线与赤道的交点，$O_eZ_e$ 轴沿地球自转轴指向北极，$O_eY_e$ 轴由右手定则确定。该坐标系随地球共同转动。
 
-（2）东北天坐标系（East-North-Up，ENU）
+（2）当地东北天坐标系（East-North-Up，ENU）
 
-东北天坐标系 $O_rX_rY_rZ_r$ 以雷达测站为原点，在球形地球假设下，$O_rX_r$ 轴沿当地正东方向，$O_rY_r$ 轴沿当地正北方向，$O_rZ_r$ 轴沿地心径向向外，构成右手坐标系。
+当地东北天坐标系 $O_lX_lY_lZ_l$ 以空间参考点 $O_l$ 为原点。在球形地球假设下，$O_lX_l$ 轴沿当地正东方向，$O_lY_l$ 轴沿当地正北方向，$O_lZ_l$ 轴沿地心径向向外，构成右手坐标系。地心地固坐标系与当地东北天坐标系之间的关系如图\ref{fig:reference-frames}所示。
 
-% TODO-FIG：绘制参考坐标系示意图
+% TODO-FIG：绘制地心地固坐标系与当地东北天坐标系示意图。
+% 绘图建议：
+% 1. 绘制地球球面、赤道、本初子午线及地球自转轴。
+% 2. 标注地心地固坐标系的原点和三个坐标轴。
+% 3. 在空间参考点处绘制当地东北天坐标系。
+% 4. 标注参考点的地心经度和地心纬度。
+% 5. 突出两个坐标系之间的空间几何关系，
+%    不在此图中绘制半速度坐标系。
 \begin{figure}[htbp]
 	\centering
 	\fbox{
-		\parbox[c][4cm][c]{0.8\textwidth}{
+		\parbox[c][5cm][c]{0.8\textwidth}{
 			\centering
-			待绘制：参考坐标系示意图
+			待绘制：地心地固坐标系与当地东北天坐标系
 		}
 	}
-	\caption{地心地固坐标系与东北天坐标系示意图}
+	\caption{地心地固坐标系与当地东北天坐标系示意图}
 	\label{fig:reference-frames}
 \end{figure}
 
-设雷达测站的地心经度和地心纬度分别为
-$\theta_r$ 和 $\varphi_r$，则由东北天坐标系到地心地固坐标系的方向余弦矩阵为
+设参考点 $O_l$ 的地心经度和地心纬度分别为
+$\theta_l$ 和 $\varphi_l$，则由当地东北天坐标系到地心地固坐标系的方向余弦矩阵为
 \begin{equation}
-	\mathbf{C}_r =
+	\mathbf{C}_l =
 	\begin{bmatrix}
-		-\sin\theta_r &
-		-\sin\varphi_r\cos\theta_r &
-		\cos\varphi_r\cos\theta_r \\
-		\cos\theta_r &
-		-\sin\varphi_r\sin\theta_r &
-		\cos\varphi_r\sin\theta_r \\
+		-\sin\theta_l &
+		-\sin\varphi_l\cos\theta_l &
+		\cos\varphi_l\cos\theta_l \\
+		\cos\theta_l &
+		-\sin\varphi_l\sin\theta_l &
+		\cos\varphi_l\sin\theta_l \\
 		0 &
-		\cos\varphi_r &
-		\sin\varphi_r
+		\cos\varphi_l &
+		\sin\varphi_l
 	\end{bmatrix}.
 	\label{eq:enu-to-ecef-matrix}
 \end{equation}
 
-记雷达测站和目标在地心地固坐标系中的位置矢量分别为
-$\mathbf{p}_r$ 和 $\mathbf{p}_e$，
-目标在东北天坐标系中的位置矢量为
-$\mathbf{p}_{\mathrm{ENU}}$，则两坐标系之间的位置变换关系为
+分别以雷达测站和飞行器质心为原点建立当地东北天坐标系，其到地心地固坐标系的方向余弦矩阵分别记为
+$\mathbf{C}_r$ 和 $\mathbf{C}_t$，均可由式\eqref{eq:enu-to-ecef-matrix}确定。
+
+（3）半速度坐标系
+
+半速度坐标系 $ox_vy_vz_v$ 以飞行器质心为原点，
+$ox_v$ 轴沿飞行器速度矢量方向，以飞行方向为正；
+$oy_v$ 轴位于包含速度矢量的当地铅垂面内，与 $ox_v$ 轴垂直，指向上方为正；
+$oz_v$ 轴由右手定则确定。
+
+设航迹倾角为 $\gamma$，航向角为 $\psi$。
+其中，航迹倾角为速度矢量与当地水平面之间的夹角，向上为正；
+航向角为速度矢量在当地水平面上的投影与正北方向之间的夹角，以顺时针方向为正。
+半速度坐标系与飞行器所在位置的当地东北天坐标系之间的关系如图\ref{fig:velocity-frames}所示。
+
+% TODO-FIG：绘制当地东北天坐标系与半速度坐标系示意图。
+% 绘图建议：
+% 1. 两个坐标系共用飞行器质心作为原点。
+% 2. 绘制当地水平面和东北天坐标轴。
+% 3. 绘制速度矢量及其在当地水平面上的投影。
+% 4. 标注航迹倾角 gamma 和航向角 psi。
+% 5. 绘制半速度坐标系的三个坐标轴，
+%    注意各轴的正向和右手关系。
+% 6. 使用不同线型或颜色区分两个坐标系，
+%    保证黑白打印时仍可辨识。
+\begin{figure}[htbp]
+	\centering
+	\fbox{
+		\parbox[c][5cm][c]{0.8\textwidth}{
+			\centering
+			待绘制：当地东北天坐标系与半速度坐标系
+		}
+	}
+	\caption{当地东北天坐标系与半速度坐标系示意图}
+	\label{fig:velocity-frames}
+\end{figure}
+
+根据半速度坐标系各坐标轴的定义，由半速度坐标系到飞行器所在位置的当地东北天坐标系的方向余弦矩阵为
+\begin{equation}
+	\mathbf{C}_v^t =
+	\begin{bmatrix}
+		\cos\gamma\sin\psi &
+		-\sin\gamma\sin\psi &
+		\cos\psi \\
+		\cos\gamma\cos\psi &
+		-\sin\gamma\cos\psi &
+		-\sin\psi \\
+		\sin\gamma &
+		\cos\gamma &
+		0
+	\end{bmatrix}.
+	\label{eq:velocity-to-enu-matrix}
+\end{equation}
+
+\subsection{飞行器质心动力学模型}
+\label{subsec:point-mass-dynamics}
+
+采用质点模型描述高超声速滑翔飞行器的空间运动，选取飞行高度、经度、纬度、飞行速度、航迹倾角及航向角作为运动状态变量，状态矢量表示为
+\begin{equation}
+	\mathbf{x}_m =
+	[h,\theta,\varphi,V,\gamma,\psi]^{\mathrm{T}},
+	\label{eq:flight-state}
+\end{equation}
+式中，$h$ 为飞行高度，$\theta$ 和 $\varphi$ 分别为地心经度和地心纬度，$V$ 为飞行器相对于地球的速度大小。
+
+根据牛顿第二定律，飞行器在惯性参考系中的质心运动方程为
+\begin{equation}
+	m\mathbf{a}_i = \mathbf{F},
+	\label{eq:newton-motion}
+\end{equation}
+式中，$m$ 为飞行器质量，$\mathbf{a}_i$ 为惯性参考系下的质心加速度，$\mathbf{F}$ 为作用于飞行器的合外力。
+
+由于地心地固坐标系随地球共同转动，在忽略地心平动加速度的条件下，设地心地固参考系相对于地心惯性参考系的角速度矢量为 $\boldsymbol{\omega}_E$，对于任意空间矢量 $\mathbf{A}$，其在两个参考系中的时间导数满足
+\begin{equation}
+	\left(
+	\frac{\mathrm{d}\mathbf{A}}{\mathrm{d}t}
+	\right)_i
+	=
+	\left(
+	\frac{\mathrm{d}\mathbf{A}}{\mathrm{d}t}
+	\right)_e
+	+
+	\boldsymbol{\omega}_E \times \mathbf{A},
+	\label{eq:rotating-frame-derivative}
+\end{equation}
+式中，下标 $i$ 和 $e$ 分别表示相对于惯性参考系和地心地固参考系求导，各矢量采用同一坐标基表示。
+
+记飞行器相对于地心的位置矢量为 $\mathbf{p}$，相对于地心地固参考系的速度为 $\mathbf{v}_e$，由式\eqref{eq:rotating-frame-derivative}可得飞行器相对于惯性参考系的速度为
+\begin{equation}
+	\mathbf{v}_i =
+	\mathbf{v}_e
+	+ \boldsymbol{\omega}_E \times \mathbf{p}.
+	\label{eq:inertial-velocity}
+\end{equation}
+
+对式\eqref{eq:inertial-velocity}在惯性参考系中求时间导数，并结合式\eqref{eq:rotating-frame-derivative}，得到两个参考系之间的加速度关系为
+\begin{equation}
+	\begin{aligned}
+		\mathbf{a}_i
+		&=
+		\left(
+		\frac{\mathrm{d}\mathbf{v}_i}{\mathrm{d}t}
+		\right)_i \\
+		&=
+		\left(
+		\frac{\mathrm{d}\mathbf{v}_i}{\mathrm{d}t}
+		\right)_e
+		+ \boldsymbol{\omega}_E \times \mathbf{v}_i \\
+		&=
+		\mathbf{a}_e
+		+ 2\boldsymbol{\omega}_E \times \mathbf{v}_e
+		+ \dot{\boldsymbol{\omega}}_E \times \mathbf{p} \\
+		&\quad
+		+ \boldsymbol{\omega}_E \times
+		(\boldsymbol{\omega}_E \times \mathbf{p}),
+	\end{aligned}
+	\label{eq:rotating-frame-acceleration}
+\end{equation}
+其中，$\mathbf{a}_e$ 为飞行器相对于地心地固参考系的加速度。
+
+将式\eqref{eq:rotating-frame-acceleration}代入式\eqref{eq:newton-motion}，得到地心地固参考系下的一般质点运动方程
+\begin{equation}
+	\begin{aligned}
+		\mathbf{a}_e
+		&=
+		\frac{\mathbf{F}}{m}
+		- 2\boldsymbol{\omega}_E \times \mathbf{v}_e
+		- \dot{\boldsymbol{\omega}}_E \times \mathbf{p} \\
+		&\quad
+		- \boldsymbol{\omega}_E \times
+		(\boldsymbol{\omega}_E \times \mathbf{p}).
+	\end{aligned}
+	\label{eq:general-point-mass-dynamics}
+\end{equation}
+
+式\eqref{eq:general-point-mass-dynamics}右端后三项分别为科氏加速度、欧拉加速度和离心加速度。
+
+考虑飞行器处于无动力滑翔阶段，假设飞行器质量保持不变，所受外力由气动力和地球引力构成，即
+$\mathbf{F}=\mathbf{F}_a+m\mathbf{g}$，
+其中 $\mathbf{F}_a$ 为合气动力，$\mathbf{g}$ 为地球引力加速度矢量。
+假设地球自转角速度保持恒定，则
+$\dot{\boldsymbol{\omega}}_E=\mathbf{0}$，
+式\eqref{eq:general-point-mass-dynamics}可化为
+\begin{equation}
+	\mathbf{a}_e =
+	\frac{\mathbf{F}_a}{m}
+	+ \mathbf{g}
+	- 2\boldsymbol{\omega}_E \times \mathbf{v}_e
+	- \boldsymbol{\omega}_E \times
+	(\boldsymbol{\omega}_E \times \mathbf{p}).
+	\label{eq:unpowered-point-mass-dynamics}
+\end{equation}
+
+地球几何形状采用球形近似，记地球参考球半径为 $R_E$，飞行器地心距为 $r=R_E+h$，则飞行器在地心地固坐标系中的位置矢量为
+\begin{equation}
+	\mathbf{p}_e =
+	\begin{bmatrix}
+		x_e\\
+		y_e\\
+		z_e
+	\end{bmatrix}
+	=
+	r
+	\begin{bmatrix}
+		\cos\varphi\cos\theta\\
+		\cos\varphi\sin\theta\\
+		\sin\varphi
+	\end{bmatrix}.
+	\label{eq:spherical-position}
+\end{equation}
+
+考虑地球引力场的非球对称性，在中心引力的基础上保留二阶带谐项 $J_2$，地球引力势表示为
+\begin{equation}
+	U_g =
+	-\frac{\mu}{r}
+	\left[
+	1-\frac{J_2}{2}
+	\left(\frac{R_a}{r}\right)^2
+	(3\sin^2\varphi-1)
+	\right],
+	\label{eq:j2-gravitational-potential}
+\end{equation}
+式中，$\mu$ 为地球标准引力参数，$R_a$ 为引力场参考赤道半径，$J_2$ 为二阶带谐项系数。
+
+根据引力加速度与引力势之间的关系
+$\mathbf{g}_e=-\nabla_{\mathbf{p}_e}U_g$，
+得到地球引力加速度在地心地固坐标系中的表达式
+\begin{equation}
+	\begin{aligned}
+		\mathbf{g}_e
+		&=
+		-\frac{\mu}{r^3}\mathbf{p}_e\\
+		&\quad+
+		\frac{3\mu J_2R_a^2}{2r^5}
+		\begin{bmatrix}
+			x_e\left(5\dfrac{z_e^2}{r^2}-1\right)\\[6pt]
+			y_e\left(5\dfrac{z_e^2}{r^2}-1\right)\\[6pt]
+			z_e\left(5\dfrac{z_e^2}{r^2}-3\right)
+		\end{bmatrix}.
+	\end{aligned}
+	\label{eq:j2-gravitational-acceleration}
+\end{equation}
+
+大气环境采用1976年美国标准大气模型（U.S. Standard Atmosphere 1976，US76）描述，忽略大气风场的影响。飞行器所受升力 $L$ 和阻力 $D$ 分别为
 \begin{equation}
 	\begin{cases}
-		\mathbf{p}_e =
-		\mathbf{p}_r +
-		\mathbf{C}_r\mathbf{p}_{\mathrm{ENU}}, \\[4pt]
-		\mathbf{p}_{\mathrm{ENU}} =
-		\mathbf{C}_r^{\mathrm{T}}
-		(\mathbf{p}_e-\mathbf{p}_r).
+		L=qSC_L,\\
+		D=qSC_D,\\
+		q=\dfrac{1}{2}\rho(h)V^2,
 	\end{cases}
-	\label{eq:position-transform}
-\end{equation}	
+	\label{eq:lift-drag}
+\end{equation}
+式中，$q$ 为动压，$\rho(h)$ 为飞行高度对应的大气密度，$S$ 为飞行器参考面积，$C_L$ 和 $C_D$ 分别为升力系数和阻力系数。
+
+升力方向垂直于速度矢量，阻力方向与速度矢量方向相反。设飞行器倾侧角为 $\sigma$，规定升力方向由半速度坐标系的 $oy_v$ 轴向 $oz_v$ 轴偏转为正。飞行器所受气动力在半速度坐标系中的分量为
+\begin{equation}
+	\mathbf{F}_{a,v} =
+	\begin{bmatrix}
+		-D\\
+		L\cos\sigma\\
+		L\sin\sigma
+	\end{bmatrix}.
+	\label{eq:aerodynamic-force-velocity-frame}
+\end{equation}
+
+飞行器气动力方向与倾侧角的关系如图\ref{fig:aerodynamic-force}所示。
+
+% TODO-FIG：绘制飞行器气动力与倾侧角示意图。
+% 绘图建议：
+% 1. 绘制半速度坐标系的三个坐标轴。
+% 2. 标注飞行器速度及阻力方向。
+% 3. 在垂直于速度方向的平面内绘制升力矢量。
+% 4. 标注倾侧角 sigma 及其正方向。
+% 5. 可根据图2.2的实际绘制效果，
+%    决定是否将两幅示意图合并。
+\begin{figure}[htbp]
+	\centering
+	\fbox{
+		\parbox[c][5cm][c]{0.8\textwidth}{
+			\centering
+			待绘制：飞行器气动力与倾侧角示意图
+		}
+	}
+	\caption{飞行器气动力与倾侧角示意图}
+	\label{fig:aerodynamic-force}
+\end{figure}
+
+飞行器速度矢量在当地东北天坐标系中的分量可由式\eqref{eq:velocity-to-enu-matrix}所示的方向余弦矩阵确定，即
+\begin{equation}
+	\mathbf{v}_t =
+	\mathbf{C}_v^t
+	\begin{bmatrix}
+		V\\0\\0
+	\end{bmatrix}
+	=
+	\begin{bmatrix}
+		V\cos\gamma\sin\psi\\
+		V\cos\gamma\cos\psi\\
+		V\sin\gamma
+	\end{bmatrix}.
+	\label{eq:velocity-local-enu}
+\end{equation}
+
+对式\eqref{eq:spherical-position}中的位置矢量求时间导数，并将其变换至当地东北天坐标系，得到
+\begin{equation}
+	\mathbf{v}_t =
+	\mathbf{C}_t^{\mathrm{T}}\dot{\mathbf{p}}_e
+	=
+	\begin{bmatrix}
+		r\cos\varphi\,\dot{\theta}\\
+		r\dot{\varphi}\\
+		\dot{h}
+	\end{bmatrix}.
+	\label{eq:spherical-position-derivative}
+\end{equation}
+
+联立式\eqref{eq:velocity-local-enu}与式\eqref{eq:spherical-position-derivative}，即可得到飞行高度、经度及纬度的变化率。
+
+由于当地东北天坐标系随飞行器位置变化而转动，其相对于地心地固坐标系的角速度矢量在当地东北天坐标系中表示为
+\begin{equation}
+	\boldsymbol{\omega}_{t/e}^{t}
+	=
+	\begin{bmatrix}
+		-\dot{\varphi}\\
+		\dot{\theta}\cos\varphi\\
+		\dot{\theta}\sin\varphi
+	\end{bmatrix}.
+	\label{eq:local-frame-angular-velocity}
+\end{equation}
+
+根据旋转参考系中矢量的求导关系，飞行器相对于地心地固坐标系的加速度在当地东北天坐标系中的分量为
+\begin{equation}
+	\mathbf{a}_t =
+	\dot{\mathbf{v}}_t+
+	\boldsymbol{\omega}_{t/e}^{t}\times\mathbf{v}_t.
+	\label{eq:local-frame-acceleration}
+\end{equation}
+
+将式\eqref{eq:local-frame-acceleration}变换至半速度坐标系，并代入式\eqref{eq:velocity-local-enu}至式\eqref{eq:local-frame-angular-velocity}，可得加速度分量与飞行速度、航迹倾角及航向角变化率之间的关系
+\begin{equation}
+	\begin{bmatrix}
+		a_{x_v}\\
+		a_{y_v}\\
+		a_{z_v}
+	\end{bmatrix}
+	=
+	\begin{bmatrix}
+		\dot{V}\\[4pt]
+		V\dot{\gamma}-\dfrac{V^2}{r}\cos\gamma\\[8pt]
+		V\cos\gamma
+		\left(
+		\dot{\psi}
+		-\dfrac{V}{r}\cos\gamma\sin\psi\tan\varphi
+		\right)
+	\end{bmatrix},
+	\label{eq:velocity-state-acceleration}
+\end{equation}
+式中，$a_{x_v}$、$a_{y_v}$ 和 $a_{z_v}$ 为飞行器相对于地心地固参考系的加速度在半速度坐标系各轴上的分量。
+
+根据式\eqref{eq:j2-gravitational-acceleration}，地球引力在当地东北天坐标系中不存在东向分量，记其径向分量和纬向分量分别为 $g_r$ 和 $g_\varphi$，以径向向外和当地正北为正，则有
+\begin{equation}
+	\begin{cases}
+		g_r =
+		-\dfrac{\mu}{r^2}
+		+\dfrac{3\mu J_2R_a^2}{2r^4}
+		(3\sin^2\varphi-1),
+		\\[10pt]
+		g_\varphi =
+		-\dfrac{3\mu J_2R_a^2}{r^4}
+		\sin\varphi\cos\varphi.
+	\end{cases}
+	\label{eq:radial-latitudinal-gravity}
+\end{equation}
+
+将地球自转角速度矢量、位置矢量、速度矢量及各外力统一表示于当地东北天坐标系中，由式\eqref{eq:unpowered-point-mass-dynamics}得到
+\begin{equation}
+	\begin{aligned}
+		\mathbf{a}_t
+		&=
+		\frac{1}{m}\mathbf{C}_v^t\mathbf{F}_{a,v}
+		+
+		\begin{bmatrix}
+			0\\
+			g_\varphi\\
+			g_r
+		\end{bmatrix}\\
+		&\quad
+		-2\boldsymbol{\omega}_E^t\times\mathbf{v}_t\\
+		&\quad
+		-\boldsymbol{\omega}_E^t\times
+		\left(
+		\boldsymbol{\omega}_E^t\times
+		\begin{bmatrix}
+			0\\0\\r
+		\end{bmatrix}
+		\right),
+	\end{aligned}
+	\label{eq:point-mass-dynamics-local-enu}
+\end{equation}
+
+其中，地球自转角速度矢量在当地东北天坐标系中的分量为
+\begin{equation}
+	\boldsymbol{\omega}_E^t =
+	\begin{bmatrix}
+		0\\
+		\omega_E\cos\varphi\\
+		\omega_E\sin\varphi
+	\end{bmatrix}.
+	\label{eq:earth-rotation-local-enu}
+\end{equation}
+
+综合上述运动学及动力学关系，得到考虑地球自转和二阶带谐引力扰动的三自由度质心动力学方程组：
+\begin{equation}
+	\left\{
+	\begin{aligned}
+		\dot{h}
+		&=
+		V\sin\gamma,\\[5pt]
+		\dot{\theta}
+		&=
+		\frac{V\cos\gamma\sin\psi}
+		{r\cos\varphi},\\[5pt]
+		\dot{\varphi}
+		&=
+		\frac{V\cos\gamma\cos\psi}{r},\\[5pt]
+		\dot{V}
+		&=
+		-\frac{D}{m}
+		+g_r\sin\gamma
+		+g_\varphi\cos\gamma\cos\psi\\
+		&\quad
+		+\omega_E^2r\cos\varphi
+		(\cos\varphi\sin\gamma
+		-\sin\varphi\cos\gamma\cos\psi),\\[5pt]
+		\dot{\gamma}
+		&=
+		\frac{L\cos\sigma}{mV}
+		+\frac{V}{r}\cos\gamma\\
+		&\quad
+		+\frac{1}{V}
+		(g_r\cos\gamma
+		-g_\varphi\sin\gamma\cos\psi)\\
+		&\quad
+		+2\omega_E\cos\varphi\sin\psi\\
+		&\quad
+		+\frac{\omega_E^2r\cos\varphi}{V}
+		(\cos\varphi\cos\gamma
+		+\sin\varphi\sin\gamma\cos\psi),\\[5pt]
+		\dot{\psi}
+		&=
+		\frac{L\sin\sigma}{mV\cos\gamma}
+		+\frac{V}{r}\cos\gamma\sin\psi\tan\varphi\\
+		&\quad
+		-\frac{g_\varphi\sin\psi}{V\cos\gamma}\\
+		&\quad
+		+2\omega_E
+		(\sin\varphi
+		-\cos\varphi\tan\gamma\cos\psi)\\
+		&\quad
+		+\frac{\omega_E^2r\sin\varphi\cos\varphi\sin\psi}
+		{V\cos\gamma}.
+	\end{aligned}
+	\right.
+	\label{eq:three-dof-dynamics}
+\end{equation}
 
 \subsection{飞行器质心动力学模型}
 \label{subsec:point-mass-dynamics}

@@ -1291,6 +1291,64 @@ $\mathbf{g}_e=-\nabla_{\mathbf{p}_e}U_g$，
 
 预测区域的覆盖能力与其空间大小密切相关。较大的预测区域通常具有更高的覆盖概率，但对目标可能位置的限定程度相应降低。因此，区域预测方法的评价需要同时考虑路径级联合覆盖水平及预测区域的空间大小。
 
+
+\section{仿真数据集与实验评价体系}
+\label{sec:simulation-data-evaluation}
+
+\subsection{仿真场景与模型设置}
+\label{subsec:simulation-setup}
+
+以非合作高超声速滑翔飞行器为研究对象，建立单站地基雷达观测条件下的数值仿真场景。
+在飞行器滑翔飞行阶段，利用第\ref{sec:motion-model}节建立的质心动力学模型获得飞行器的运动状态真值序列，
+并根据雷达观测模型生成相应的量测数据。
+仿真真值用于描述目标的运动状态，雷达量测则作为非合作观测条件下的信息来源。
+
+仿真采用CAV类飞行器的经验气动模型。
+飞行器气动特性采用孙勇等\cite{Sun2011Aero}提出的改进气动系数模型进行描述。
+该模型基于公开气动数据建立升力系数和阻力系数的经验关系。
+结合飞行器自身参数及所处的大气环境，
+获得质心动力学模型所需的气动力。
+
+仿真环境采用第\ref{sec:motion-model}节所述的球形地球模型，
+考虑地球自转及二阶带谐引力扰动。
+大气环境采用1976年美国标准大气模型，
+依据飞行器所在位置的高度确定相应的大气密度及当地声速。
+飞行器及环境模型的主要设置见表\ref{tab:simulation-model-parameters}。
+
+% 待补表格：飞行器及环境模型主要参数
+\begin{table}[htbp]
+	\centering
+	\caption{飞行器及环境模型主要参数}
+	\label{tab:simulation-model-parameters}
+	\fbox{
+		\parbox[c][2cm][c]{0.85\textwidth}{
+			\centering 待补充飞行器及环境模型参数
+		}
+	}
+\end{table}
+
+观测场景采用固定式单站地基雷达，
+雷达量测由目标斜距、方位角及俯仰角构成，
+其观测关系如第\ref{subsec:radar-observation-model}节所述。
+仿真过程中，运动状态真值与对应的雷达量测按照统一的时间基准组织，
+主要观测条件及仿真设置见表\ref{tab:simulation-observation-settings}。
+
+% 待补表格：雷达观测与仿真设置
+\begin{table}[htbp]
+	\centering
+	\caption{雷达观测与仿真设置}
+	\label{tab:simulation-observation-settings}
+	\fbox{
+		\parbox[c][2cm][c]{0.85\textwidth}{
+			\centering 待补充雷达观测与仿真设置
+		}
+	}
+\end{table}
+
+由上述模型获得的仿真数据包括目标运动状态真值、
+等效机动参数真值及雷达量测序列。
+其中，等效机动参数真值由第\ref{sec:maneuver-parameter-model}节建立的参数表征模型获得，
+与飞行器运动状态共同构成目标运动特征的描述。
 % 直接加速度表征和不学习的三个基线；“航迹坐标系里的加速度”那个对照组不进正文（作者 2026-12-01 定）
 \section{对照与基线}
 \label{sec:2.5}

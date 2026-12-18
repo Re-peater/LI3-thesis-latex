@@ -990,8 +990,306 @@ $\mathbf{g}_e=-\nabla_{\mathbf{p}_e}U_g$，
 	\label{eq:equivalent-parameter-motion-compact}
 \end{equation}
 
-\section{三参数的真值随时间的特性}
-\label{sec:2.4}
+\section{短时轨迹预测问题的数学描述}
+\label{sec:prediction-problem}
+
+\subsection{单站雷达观测模型}
+\label{subsec:radar-observation-model}
+
+在单站雷达观测条件下，雷达通过斜距、方位角和俯仰角描述目标相对于测站的空间位置。雷达与目标之间的观测几何关系如图\ref{fig:radar-observation-geometry}所示。其中，斜距 $R$ 为雷达测站与目标之间的直线距离，方位角 $\alpha_r$ 为视线在当地水平面内的投影与正北方向之间的夹角，以顺时针方向为正；俯仰角 $\varepsilon_r$ 为视线与当地水平面之间的夹角，向上为正。
+
+% TODO-FIG：绘制单站雷达观测几何关系示意图。
+% 绘图建议：
+% 1. 以雷达测站为原点绘制当地东北天坐标系。
+% 2. 绘制测站与目标之间的视线及其在当地水平面上的投影。
+% 3. 在视线上标注斜距 R。
+% 4. 在水平面内标注方位角 alpha_r，
+%    注意以正北方向为基准，顺时针为正。
+% 5. 在包含视线的铅垂面内标注俯仰角 epsilon_r。
+% 6. 保证坐标轴、视线及投影线在黑白打印时可辨识。
+
+\begin{figure}[htbp]
+	\centering
+	\fbox{
+		\parbox[c][5cm][c]{0.8\textwidth}{
+			\centering
+			待绘制：单站雷达观测几何关系示意图
+		}
+	}
+	\caption{单站雷达观测几何关系示意图}
+	\label{fig:radar-observation-geometry}
+\end{figure}
+
+设雷达测站在地心地固坐标系中的位置矢量为 $\mathbf{p}_r$，目标位置矢量为 $\mathbf{p}_e$，根据第2.1.1节中当地东北天坐标系的定义，目标在雷达测站当地东北天坐标系中的相对位置矢量为
+\begin{equation}
+	\mathbf{p}_{\mathrm{ENU}}
+	=
+	\mathbf{C}_r^{\mathrm{T}}
+	\left(
+	\mathbf{p}_e-\mathbf{p}_r
+	\right)
+	=
+	[x_r,y_r,z_r]^{\mathrm{T}},
+	\label{eq:radar-relative-position}
+\end{equation}
+其中，$\mathbf{C}_r$ 为雷达测站当地东北天坐标系到地心地固坐标系的方向余弦矩阵。
+
+由雷达量测变量的几何定义，得到目标位置与理想雷达量测之间的关系
+\begin{equation}
+	\begin{cases}
+		R=\sqrt{x_r^2+y_r^2+z_r^2},
+		\\[6pt]
+		\alpha_r=\operatorname{atan2}(x_r,y_r),
+		\\[6pt]
+		\varepsilon_r=
+		\operatorname{atan2}
+		\left(
+		z_r,\sqrt{x_r^2+y_r^2}
+		\right).
+	\end{cases}
+	\label{eq:radar-ideal-measurement}
+\end{equation}
+
+记第 $k$ 个观测时刻的实际量测矢量为 $\mathbf{z}_k$，则雷达观测方程可表示为
+\begin{equation}
+	\mathbf{z}_k
+	=
+	\mathbf{h}_r(\mathbf{p}_{e,k})
+	+
+	\boldsymbol{\eta}_k,
+	\label{eq:radar-observation-equation}
+\end{equation}
+式中，$\mathbf{h}_r(\cdot)$ 为式\eqref{eq:radar-relative-position}和式\eqref{eq:radar-ideal-measurement}确定的非线性观测函数，$\boldsymbol{\eta}_k$ 为量测噪声矢量。方位角量测按角度的周期性统一归约至区间 $[-\pi,\pi)$。
+
+常规仿真条件下，假设各量测通道的误差相互独立，且服从零均值高斯分布，即
+\begin{equation}
+	\boldsymbol{\eta}_k
+	\sim
+	\mathcal{N}
+	\left(
+	\mathbf{0},\mathbf{R}_k
+	\right),
+	\label{eq:radar-measurement-noise}
+\end{equation}
+其中，量测噪声协方差矩阵为
+\begin{equation}
+	\mathbf{R}_k
+	=
+	\operatorname{diag}
+	\left(
+	\sigma_R^2,\,
+	\sigma_{\alpha_r}^2,\,
+	\sigma_{\varepsilon_r}^2
+	\right),
+	\label{eq:radar-measurement-noise-covariance}
+\end{equation}
+式中，$\sigma_R$、$\sigma_{\alpha_r}$ 和 $\sigma_{\varepsilon_r}$ 分别为斜距、方位角和俯仰角的量测误差标准差，角度量及其误差均采用弧度制。
+
+\subsection{短时轨迹点预测问题}
+\label{subsec:point-prediction-problem}
+
+在非合作目标观测条件下，目标自身的导航信息、飞行控制量及气动参数通常难以直接获得。在单站雷达观测场景下，短时轨迹预测需要依据雷达历史量测及由此获得的目标运动信息，对未来有限时间范围内目标各时刻的空间位置进行预测。历史观测时段与未来预测时域之间的关系如图\ref{fig:prediction-time-sequence}所示。
+
+% TODO-FIG：绘制短时轨迹预测时序关系示意图。
+% 绘图建议：
+% 1. 沿水平方向绘制时间轴。
+% 2. 标出完整历史观测时段及历史输入窗口，
+%    两者采用不同线型或阴影表示。
+% 3. 标出预测起始时刻 t_k。
+% 4. 标出未来预测时域 T_p。
+% 5. 标出离散预测时刻 t_{k+1}, ..., t_{k+N_p}。
+% 6. 突出历史观测时段与未来预测时域之间的时间分界。
+
+\begin{figure}[htbp]
+	\centering
+	\fbox{
+		\parbox[c][4.5cm][c]{0.85\textwidth}{
+			\centering
+			待绘制：短时轨迹预测时序关系示意图
+		}
+	}
+	\caption{短时轨迹预测时序关系示意图}
+	\label{fig:prediction-time-sequence}
+\end{figure}
+
+设 $t_k$ 为预测起始时刻，$T_p$ 为预测时长，$\Delta t$ 为预测时间步长，则预测时域内各离散时刻为
+\begin{equation}
+	t_{k+j}=t_k+j\Delta t,
+	\qquad j=1,2,\ldots,N_p,
+	\label{eq:prediction-time-grid}
+\end{equation}
+其中，$N_p=T_p/\Delta t$ 为预测步数。
+
+在连续观测条件下，截至预测起始时刻获得的雷达量测序列记为
+\begin{equation}
+	\mathcal{Z}_k
+	=
+	\left(
+	\mathbf{z}_1,
+	\mathbf{z}_2,
+	\ldots,
+	\mathbf{z}_k
+	\right).
+	\label{eq:historical-observation-sequence}
+\end{equation}
+
+通过对历史量测信息进行处理，可以获得目标运动状态及等效机动参数的估计序列。根据预测方法对历史运动信息的需求，选取一定时间范围内的估计结果作为历史输入。历史输入窗口不一定覆盖全部历史观测时段，其末端与预测起始时刻 $t_k$ 对齐。
+
+单次轨迹预测以 $t_k$ 为观测信息的截止时刻，预测起始时刻之后的量测不参与本次预测。记预测时域内目标在地心地固坐标系中的实际位置序列为
+\begin{equation}
+	\mathcal{P}_k
+	=
+	\left(
+	\mathbf{p}_{e,k+1},
+	\mathbf{p}_{e,k+2},
+	\ldots,
+	\mathbf{p}_{e,k+N_p}
+	\right).
+	\label{eq:future-true-position-sequence}
+\end{equation}
+
+相应的轨迹点预测结果表示为
+\begin{equation}
+	\hat{\mathcal{P}}_k
+	=
+	\left(
+	\hat{\mathbf{p}}_{e,k+1|k},
+	\hat{\mathbf{p}}_{e,k+2|k},
+	\ldots,
+	\hat{\mathbf{p}}_{e,k+N_p|k}
+	\right),
+	\label{eq:point-prediction-sequence}
+\end{equation}
+式中，$\hat{\mathbf{p}}_{e,k+j|k}$ 表示利用截至时刻 $t_k$ 的观测信息获得的目标在时刻 $t_{k+j}$ 的位置预测值。
+
+在给定观测条件下，短时轨迹点预测问题可表示为由历史量测序列到未来位置预测序列的映射，即
+\begin{equation}
+	\hat{\mathcal{P}}_k
+	=
+	\mathcal{F}_{\mathrm{p}}
+	\left(
+	\mathcal{Z}_k
+	\right),
+	\label{eq:point-prediction-problem}
+\end{equation}
+其中，$\mathcal{F}_{\mathrm{p}}$ 表示轨迹点预测方法。
+
+\subsection{短时轨迹区域预测问题}
+\label{subsec:region-prediction-problem}
+
+轨迹点预测给出了目标在未来各时刻的位置预测值，但不能反映预测结果的不确定性。在非合作目标观测条件下，历史量测及运动状态估计存在误差，目标未来的机动行为也具有不确定性。因此，除了对目标未来位置进行点预测，还需要构造与预测结果相对应的空间区域，以表征未来轨迹的不确定性。
+
+沿用第2.3.2节中预测起始时刻及预测时域的定义，记时刻 $t_{k+j}$ 对应的空间预测区域为
+\begin{equation}
+	\mathcal{C}_{k+j|k}
+	\subseteq
+	\mathbb{R}^3,
+	\qquad j=1,2,\ldots,N_p.
+	\label{eq:individual-prediction-region}
+\end{equation}
+
+则预测时域内的轨迹预测区域可表示为由各离散预测时刻对应的空间区域组成的序列
+\begin{equation}
+	\mathcal{C}_k
+	=
+	\left(
+	\mathcal{C}_{k+1|k},
+	\mathcal{C}_{k+2|k},
+	\ldots,
+	\mathcal{C}_{k+N_p|k}
+	\right).
+	\label{eq:trajectory-prediction-region}
+\end{equation}
+
+轨迹点预测与区域预测之间的关系如图\ref{fig:point-and-region-prediction}所示。与点预测在各时刻给出单一位置预测值不同，区域预测在各时刻给出一个空间集合，用于描述目标位置的可能分布范围。
+
+% TODO-FIG：绘制短时轨迹点预测与区域预测示意图。
+% 绘图建议：
+% 1. 标出预测起始点及点预测轨迹。
+% 2. 绘制各选定未来时刻所对应的空间预测区域。
+% 3. 绘制实际轨迹及其离散位置。
+% 4. 通过两条示意性的实际轨迹分别表现：
+%    (a) 全部未来离散时刻均被对应区域覆盖；
+%    (b) 至少一个未来离散时刻未被对应区域覆盖。
+% 5. 使用不同线型区分点预测轨迹与实际轨迹，
+%    保证在黑白打印时仍可辨识。
+% 6. 注意体现预测区域与预测时刻之间的对应关系。
+
+\begin{figure}[htbp]
+	\centering
+	\fbox{
+		\parbox[c][5.5cm][c]{0.85\textwidth}{
+			\centering
+			待绘制：短时轨迹点预测与区域预测示意图
+			
+			（a）路径级联合覆盖
+			
+			（b）路径级联合覆盖失败
+		}
+	}
+	\caption{短时轨迹点预测与区域预测示意图}
+	\label{fig:point-and-region-prediction}
+\end{figure}
+
+对于单个预测时刻，若目标的实际位置满足
+\begin{equation}
+	\mathbf{p}_{e,k+j}
+	\in
+	\mathcal{C}_{k+j|k},
+	\label{eq:individual-coverage-condition}
+\end{equation}
+则认为该时刻的实际位置被预测区域覆盖。对于整个预测时域，仅考察单个时刻的覆盖情况不足以描述预测区域对完整轨迹的覆盖能力。因此，将预测时域内所有离散时刻的实际位置均落入相应预测区域定义为一次路径级联合覆盖，其对应事件为
+\begin{equation}
+	A_k
+	=
+	\bigcap_{j=1}^{N_p}
+	\left\{
+	\mathbf{p}_{e,k+j}
+	\in
+	\mathcal{C}_{k+j|k}
+	\right\}.
+	\label{eq:pathwise-coverage-event}
+\end{equation}
+
+设各离散预测时刻的覆盖事件为 $A_{k,j}$，则路径级联合覆盖概率满足
+\begin{equation}
+	\Pr(A_k)
+	=
+	\Pr\left(
+	\bigcap_{j=1}^{N_p}
+	A_{k,j}
+	\right)
+	\leq
+	\min_{1\leq j\leq N_p}
+	\Pr(A_{k,j}).
+	\label{eq:pathwise-and-marginal-coverage}
+\end{equation}
+
+由此可见，各预测时刻分别具有较高的覆盖概率，并不意味着整个预测时域内的目标轨迹能够以相同的概率被预测区域同时覆盖。
+
+设预定的路径级覆盖水平为 $1-\alpha_c$，其中 $\alpha_c$ 为允许的不覆盖概率，则区域预测的统计目标为
+\begin{equation}
+	\Pr(A_k)
+	\geq
+	1-\alpha_c.
+	\label{eq:pathwise-coverage-target}
+\end{equation}
+
+该覆盖概率针对给定研究条件下的预测任务总体，而非对单次预测结果的确定性保证。上述联合覆盖定义针对预测时域内的离散预测时刻，不包含预测起始时刻。
+
+在给定观测条件下，轨迹区域预测问题可表示为
+\begin{equation}
+	\mathcal{C}_k
+	=
+	\mathcal{F}_{\mathrm{r}}
+	\left(
+	\mathcal{Z}_k
+	\right),
+	\label{eq:region-prediction-problem}
+\end{equation}
+其中，$\mathcal{F}_{\mathrm{r}}$ 表示轨迹区域预测方法。
+
+预测区域的覆盖能力与其空间大小密切相关。较大的预测区域通常具有更高的覆盖概率，但对目标可能位置的限定程度相应降低。因此，区域预测方法的评价需要同时考虑路径级联合覆盖水平及预测区域的空间大小。
 
 % 直接加速度表征和不学习的三个基线；“航迹坐标系里的加速度”那个对照组不进正文（作者 2026-12-01 定）
 \section{对照与基线}
